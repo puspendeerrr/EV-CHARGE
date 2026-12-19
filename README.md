@@ -3,8 +3,8 @@
 A web-based peer-to-peer EV charging sharing marketplace connecting EV drivers with private charger hosts across India (Phases 00–10).
 
 ## Tech Stack
-- **Frontend**: React, Vite, TypeScript, Tailwind CSS (`client/`)
-- **Backend**: Node.js, Express, TypeScript, Prisma ORM (`server/`)
+- **Frontend**: React, Vite, TypeScript, Tailwind CSS (`client/` → Vercel)
+- **Backend**: Node.js, Express, TypeScript, Prisma ORM (`server/` → Render)
 - **Database**: PostgreSQL (Neon hosted)
 - **Auth**: Short-lived JWT access tokens + HTTP-only rotating refresh cookies + bcrypt
 - **Maps**: Google Maps JavaScript API (`@vis.gl/react-google-maps`)
@@ -27,7 +27,13 @@ npx prisma migrate deploy
 npm run dev
 ```
 
-
+### 2. One-Time Admin Setup (`server/`)
+```powershell
+$env:ADMIN_EMAIL="admin@yourdomain.in"
+$env:ADMIN_PASSWORD="<strong-password>"
+$env:ADMIN_NAME="VoltShare Admin"
+npm.cmd run admin:setup
+```
 
 ### 3. Frontend (`client/`)
 ```bash
@@ -37,13 +43,37 @@ npm install
 npm run dev
 ```
 
-## Production Checklist
-1. Set `NODE_ENV=production` and strong 32+ char `JWT_ACCESS_SECRET` & `JWT_REFRESH_SECRET` in server environment.
-2. Configure `CLIENT_URL` (and optional comma-separated `CORS_ORIGIN`) to exact HTTPS frontend origins.
-3. Set `COOKIE_SAME_SITE=none` and `COOKIE_SECURE=true` if frontend and backend are hosted on separate domains over HTTPS (`lax` when reverse-proxied on the same origin).
-4. Set `VITE_API_BASE_URL` in client build environment.
-5. Restrict `VITE_GOOGLE_MAPS_API_KEY` in Google Cloud Console by **HTTP referrer** (`https://yourdomain.in/*`) and **Maps JavaScript API** only.
-6. Run `npx prisma migrate deploy` (with `PRISMA_SCHEMA_DISABLE_ADVISORY_LOCK=1` on Neon pooler if needed).
+---
 
-## Health Check
-- `GET /api/health` — verifies API server and PostgreSQL connectivity.
+## Deployment Configuration (Render + Vercel + Neon)
+
+### Backend on Render (`server/`)
+- **Root Directory**: `server`
+- **Runtime**: Node.js
+- **Build Command**: `npm install && npm run build` (runs `prisma generate && tsc`)
+- **Start Command**: `npm run start` (runs `node dist/server.js`)
+- **Pre-Deploy / Safe Migrations**: `npx prisma migrate deploy` (never `migrate reset`)
+- **Required Render Environment Variables**:
+  - `NODE_ENV=production`
+  - `PORT` (auto-injected by Render; optionally set if needed)
+  - `DATABASE_URL` (Neon connection string with `?sslmode=require`)
+  - `JWT_ACCESS_SECRET` (32+ random characters)
+  - `JWT_REFRESH_SECRET` (32+ random characters)
+  - `CLIENT_URL` (exact Vercel origin, e.g. `https://your-app.vercel.app`)
+  - `CORS_ORIGIN` (comma-separated allowed Vercel/custom origins, e.g. `https://your-app.vercel.app`)
+  - `COOKIE_SAME_SITE=none`
+  - `COOKIE_SECURE=true`
+
+### Frontend on Vercel (`client/`)
+- **Root Directory**: `client`
+- **Framework Preset**: Vite
+- **Install Command**: `npm install`
+- **Build Command**: `npm run build`
+- **Output Directory**: `dist`
+- **SPA Routing**: Configured via [client/vercel.json](client/vercel.json) rewrites (`/(.*) -> /index.html`).
+- **Required Vercel Environment Variables**:
+  - `VITE_API_BASE_URL` (e.g. `https://your-render-service.onrender.com/api`)
+  - `VITE_GOOGLE_MAPS_API_KEY` (Google Cloud key restricted by HTTP referrer `https://your-app.vercel.app/*` and **Maps JavaScript API** only)
+
+### Health Check
+- `GET /api/health` — verifies API server and Neon PostgreSQL connectivity.

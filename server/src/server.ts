@@ -2,8 +2,10 @@ import { app } from './app';
 import { env } from './config/env';
 import { prisma } from './config/prisma';
 
-const server = app.listen(env.PORT, () => {
-  console.log(`[Server] Running on http://localhost:${env.PORT} (${env.NODE_ENV})`);
+const HOST = '0.0.0.0';
+
+const server = app.listen(env.PORT, HOST, () => {
+  console.log(`[Server] Listening on http://${HOST}:${env.PORT} (${env.NODE_ENV})`);
   if (!env.DATABASE_URL) {
     console.warn('[Server] DATABASE_URL is not set. Add it to server/.env to enable PostgreSQL.');
   }
