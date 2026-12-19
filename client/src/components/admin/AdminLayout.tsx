@@ -15,6 +15,9 @@ import {
 } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { usePwa } from '../../context/PwaContext';
+import { OfflinePage } from '../../pages/OfflinePage';
+import { PwaPrompts } from '../pwa/PwaPrompts';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { ToastViewport } from '../ui/Toast';
@@ -43,6 +46,7 @@ function adminNavClass({ isActive }: { isActive: boolean }): string {
 
 export function AdminLayout({ children }: AdminLayoutProps) {
   const { user, logout } = useAuth();
+  const { isOffline } = usePwa();
   const navigate = useNavigate();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -128,7 +132,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 sm:px-6">
+        <header
+          className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 sm:px-6"
+          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+        >
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -165,10 +172,11 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </header>
 
         <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 sm:px-6 lg:px-8 xl:px-10">
-          {children}
+          {isOffline ? <OfflinePage /> : children}
         </main>
       </div>
 
+      <PwaPrompts />
       <ToastViewport />
     </div>
   );

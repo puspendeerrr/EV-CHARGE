@@ -3,6 +3,7 @@ import { Menu, X, Zap } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { NotificationBell } from '../notifications/NotificationBell';
+import { PwaInstallButton } from '../pwa/PwaInstallButton';
 import { Button, buttonVariants } from '../ui/Button';
 import { LAYOUT_CONTAINER_CLASS } from './PageContainer';
 
@@ -31,7 +32,10 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur">
+    <header
+      className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur"
+      style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+    >
       <div
         className={`${LAYOUT_CONTAINER_CLASS} flex h-16 items-center justify-between gap-4`}
       >
@@ -88,6 +92,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <PwaInstallButton className="hidden md:inline-flex" />
           {isLoading ? null : isAuthenticated && user ? (
             <>
               <NotificationBell />
@@ -148,6 +153,11 @@ export function Navbar() {
             <NavLink to="/chargers" className={navLinkClass}>
               Chargers
             </NavLink>
+            <PwaInstallButton
+              fullWidth
+              className="mt-1"
+              onAction={() => setMobileMenuOpen(false)}
+            />
 
             {isLoading ? null : isAuthenticated && user ? (
               <>

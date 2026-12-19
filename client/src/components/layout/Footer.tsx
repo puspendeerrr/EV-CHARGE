@@ -7,7 +7,10 @@ export function Footer() {
   const { isAuthenticated, user } = useAuth();
 
   return (
-    <footer className="mt-12 border-t border-slate-200 bg-white">
+    <footer
+      className="mt-12 border-t border-slate-200 bg-white"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+    >
       <div className={`${LAYOUT_CONTAINER_CLASS} py-10`}>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-3">

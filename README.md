@@ -74,6 +74,15 @@ npm run dev
 - **Required Vercel Environment Variables**:
   - `VITE_API_BASE_URL` (e.g. `https://your-render-service.onrender.com/api`)
   - `VITE_GOOGLE_MAPS_API_KEY` (Google Cloud key restricted by HTTP referrer `https://your-app.vercel.app/*` and **Maps JavaScript API** only)
+- **PWA Headers**: [client/vercel.json](client/vercel.json) sets `Cache-Control: public, max-age=0, must-revalidate` for `/sw.js`, `/workbox-*.js`, and `/manifest.webmanifest` so updates propagate reliably over HTTPS.
+
+### Progressive Web App (PWA) Installation & Caching
+- **Manifest & Icons**: Served at `/manifest.webmanifest` (`VoltShare India`, standalone display mode, `#047857` theme color) with PNG icons (`192x192`, `512x512`, `maskable 512x512`, and `apple-touch-icon.png`).
+- **Offline & Security Rules**: Only static app shell assets (JS, CSS, HTML, fonts, icons, and `offline.html`) are cached. All `/api/*` requests (authentication, refresh cookies, bookings, charger availability, reviews, notifications, admin) and Google Maps APIs use `NetworkOnly` and are never stored in CacheStorage.
+- **How to Install**:
+  - **Android (Chrome/Edge)**: Tap **Install App** in the header/mobile menu or use **Add to Home screen / Install app** from the browser menu.
+  - **iPhone / iPad (Safari)**: Tap **Install App** for guided steps, or tap **Share → Add to Home Screen → Add**.
+  - **Windows / Desktop (Chrome/Edge)**: Click **Install App** in the navbar or the install icon in the browser address bar.
 
 ### Health Check
 - `GET /api/health` — verifies API server and Neon PostgreSQL connectivity.

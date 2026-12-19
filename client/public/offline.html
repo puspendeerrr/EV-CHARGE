@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#047857" />
+    <title>Offline — VoltShare India</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          'Segoe UI', Roboto, sans-serif;
+        background-color: #f8fafc;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: max(1.5rem, env(safe-area-inset-top))
+          max(1.25rem, env(safe-area-inset-right))
+          max(1.5rem, env(safe-area-inset-bottom))
+          max(1.25rem, env(safe-area-inset-left));
+      }
+      .card {
+        width: 100%;
+        max-width: 28rem;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1rem;
+        padding: 2rem;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+        text-align: center;
+      }
+      .logo {
+        width: 3.5rem;
+        height: 3.5rem;
+        margin: 0 auto 1.25rem;
+        border-radius: 0.875rem;
+        background-color: #047857;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.375rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: #0f172a;
+      }
+      p {
+        margin: 0;
+        font-size: 0.9375rem;
+        line-height: 1.55;
+        color: #475569;
+      }
+      .notice {
+        margin: 1.25rem 0;
+        padding: 0.875rem 1rem;
+        border-radius: 0.75rem;
+        border: 1px solid #e2e8f0;
+        background-color: #f8fafc;
+        text-align: left;
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        color: #475569;
+      }
+      .notice strong {
+        color: #0f172a;
+      }
+      .btn {
+        display: inline-flex;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        border: none;
+        border-radius: 0.625rem;
+        background-color: #047857;
+        color: #ffffff;
+        font-size: 0.9375rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background-color: #065f46;
+      }
+      .brand {
+        margin-top: 1.25rem;
+        font-size: 0.75rem;
+        color: #64748b;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="logo" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z"
+            fill="#FFFFFF"
+            stroke="#FFFFFF"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+      <h1>Internet connection unavailable</h1>
+      <p>
+        You appear to be offline. VoltShare India cannot load live charger
+        availability, maps, or booking data right now.
+      </p>
+      <div class="notice">
+        <strong>Cached vs Live Data:</strong> Only static app shell assets are
+        cached offline. Live charger availability, bookings, and account data
+        always require an active internet connection.
+      </div>
+      <button type="button" class="btn" onclick="window.location.reload()">
+        Retry connection
+      </button>
+      <p class="brand">VoltShare India — EV Charging Sharing Marketplace</p>
+    </main>
+  </body>
+</html>

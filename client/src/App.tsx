@@ -3,6 +3,7 @@ import { AdminLayout } from './components/admin/AdminLayout';
 import { MainLayout } from './components/layout/MainLayout';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
+import { PwaProvider } from './context/PwaContext';
 import { AccountPage } from './pages/AccountPage';
 import { AddChargerPage } from './pages/AddChargerPage';
 import { BookingDetailsPage } from './pages/BookingDetailsPage';
@@ -18,6 +19,7 @@ import { HostDashboardPage } from './pages/HostDashboardPage';
 import { HostOnboardingPage } from './pages/HostOnboardingPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { OfflinePage } from './pages/OfflinePage';
 import { PublicChargersPage } from './pages/PublicChargersPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { AdminActivityPage } from './pages/admin/AdminActivityPage';
@@ -40,7 +42,8 @@ export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
+        <PwaProvider>
+          <Routes>
           <Route
             path="/admin"
             element={
@@ -204,12 +207,14 @@ export function App() {
                       </ProtectedRoute>
                     }
                   />
+                  <Route path="/offline" element={<OfflinePage />} />
                   <Route path="*" element={<HomePage />} />
                 </Routes>
               </MainLayout>
             }
           />
-        </Routes>
+          </Routes>
+        </PwaProvider>
       </AuthProvider>
     </BrowserRouter>
   );
