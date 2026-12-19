@@ -1,0 +1,332 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ConnectorType {
+  SOCKET_15A
+  TYPE_2_AC
+  CCS2_DC
+  CHADEMO
+}
+
+enum PricingType {
+  PER_HOUR
+  PER_KWH
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum NotificationType {
+  BOOKING_REQUEST
+  BOOKING_CONFIRMED
+  BOOKING_REJECTED
+  BOOKING_CANCELLED
+  BOOKING_COMPLETED
+  REVIEW_RECEIVED
+}
+
+enum AdminActionType {
+  USER_SUSPENDED
+  USER_REACTIVATED
+  HOST_SUSPENDED
+  HOST_REACTIVATED
+  CHARGER_HIDDEN
+  CHARGER_REACTIVATED
+  REVIEW_HIDDEN
+  REVIEW_RESTORED
+}
+
+enum AdminTargetType {
+  USER
+  HOST
+  CHARGER
+  REVIEW
+}
+
+model User {
+  id              String         @id @default(uuid())
+  name            String
+  email           String         @unique
+  phone           String?        @unique
+  passwordHash    String
+  role            Role           @default(USER)
+  isHostOnboarded Boolean        @default(false)
+  isEmailVerified Boolean        @default(false)
+  emailVerifiedAt DateTime?
+  isActive        Boolean        @default(true)
+  isSuspended     Boolean        @default(false)
+  suspendedReason String?
+  suspendedAt     DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  refreshTokens   RefreshToken[]
+  hostProfile     HostProfile?
+  customerBookings Booking[]     @relation("CustomerBookings")
+  hostBookings     Booking[]     @relation("HostBookings")
+  customerReviews  Review[]      @relation("CustomerReviews")
+  hostReviews      Review[]      @relation("HostReviews")
+  receivedNotifications Notification[] @relation("RecipientNotifications")
+  actedNotifications    Notification[] @relation("ActorNotifications")
+  adminAuditLogs        AdminAuditLog[] @relation("AdminAuditLogs")
+
+  @@map("users")
+}
+
+model HostProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName        String
+  phone           String
+  addressLine     String
+  city            String
+  state           String
+  pinCode         String
+  acceptedTerms   Boolean
+  termsAcceptedAt DateTime  @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  chargers        Charger[]
+
+  @@map("host_profiles")
+}
+
+model Charger {
+  id             String        @id @default(uuid())
+  hostProfileId  String
+  hostProfile    HostProfile   @relation(fields: [hostProfileId], references: [id], onDelete: Cascade)
+  title          String
+  description    String
+  address        String
+  city           String
+  state          String
+  pinCode        String
+  latitude       Float?
+  longitude      Float?
+  connectorType  ConnectorType
+  chargerPowerKw Float
+  pricingType    PricingType
+  price                  Decimal                        @db.Decimal(10, 2)
+  isAvailable            Boolean                        @default(true)
+  isModeratedHidden      Boolean                        @default(false)
+  moderationReason       String?
+  moderatedAt            DateTime?
+  createdAt              DateTime                       @default(now())
+  updatedAt              DateTime                       @updatedAt
+  weeklyDays             ChargerWeeklyDay[]
+  availabilityExceptions ChargerAvailabilityException[]
+  bookings               Booking[]
+  reviews                Review[]
+  notifications          Notification[]
+
+  @@index([hostProfileId])
+  @@index([isAvailable, city])
+  @@index([connectorType])
+  @@map("chargers")
+}
+
+model ChargerWeeklyDay {
+  id        String              @id @default(uuid())
+  chargerId String
+  charger   Charger             @relation(fields: [chargerId], references: [id], onDelete: Cascade)
+  dayOfWeek DayOfWeek
+  isEnabled Boolean             @default(true)
+  slots     ChargerWeeklySlot[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@unique([chargerId, dayOfWeek])
+  @@index([chargerId])
+  @@map("charger_weekly_days")
+}
+
+model ChargerWeeklySlot {
+  id          String           @id @default(uuid())
+  weeklyDayId String
+  weeklyDay   ChargerWeeklyDay @relation(fields: [weeklyDayId], references: [id], onDelete: Cascade)
+  startTime   String
+  endTime     String
+  createdAt   DateTime         @default(now())
+
+  @@unique([weeklyDayId, startTime, endTime])
+  @@index([weeklyDayId])
+  @@map("charger_weekly_slots")
+}
+
+model ChargerAvailabilityException {
+  id          String                 @id @default(uuid())
+  chargerId   String
+  charger     Charger                @relation(fields: [chargerId], references: [id], onDelete: Cascade)
+  date        String
+  isAvailable Boolean                @default(false)
+  reason      String?
+  slots       ChargerExceptionSlot[]
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  @@unique([chargerId, date])
+  @@index([chargerId, date])
+  @@map("charger_availability_exceptions")
+}
+
+model ChargerExceptionSlot {
+  id          String                       @id @default(uuid())
+  exceptionId String
+  exception   ChargerAvailabilityException @relation(fields: [exceptionId], references: [id], onDelete: Cascade)
+  startTime   String
+  endTime     String
+  createdAt   DateTime                     @default(now())
+
+  @@unique([exceptionId, startTime, endTime])
+  @@index([exceptionId])
+  @@map("charger_exception_slots")
+}
+
+model RefreshToken {
+  id                  String    @id @default(uuid())
+  tokenHash           String    @unique
+  familyId            String
+  userId              String
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt           DateTime
+  revokedAt           DateTime?
+  replacedByTokenHash String?
+  userAgent           String?
+  ipAddress           String?
+  createdAt           DateTime  @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model Booking {
+  id                     String        @id @default(uuid())
+  bookingNumber          String        @unique
+  customerId             String
+  customer               User          @relation("CustomerBookings", fields: [customerId], references: [id], onDelete: Restrict)
+  hostId                 String
+  host                   User          @relation("HostBookings", fields: [hostId], references: [id], onDelete: Restrict)
+  chargerId              String?
+  charger                Charger?      @relation(fields: [chargerId], references: [id], onDelete: SetNull)
+  chargerTitleSnapshot   String
+  chargerAddressSnapshot String
+  chargerCitySnapshot    String
+  chargerStateSnapshot   String
+  chargerPinCodeSnapshot String
+  connectorTypeSnapshot  ConnectorType
+  chargerPowerKwSnapshot Float
+  bookingDate            String
+  startTime              String
+  endTime                String
+  durationMinutes        Int
+  pricingType            PricingType
+  unitPrice              Decimal       @db.Decimal(10, 2)
+  estimatedEnergyKwh     Float?
+  totalAmount            Decimal       @db.Decimal(10, 2)
+  status                 BookingStatus @default(PENDING)
+  customerNote           String?
+  hostNote               String?
+  cancelledBy            String?
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+  review                 Review?
+  notifications          Notification[]
+
+  @@index([customerId, createdAt])
+  @@index([hostId, createdAt])
+  @@index([chargerId, bookingDate, status])
+  @@index([status])
+  @@map("bookings")
+}
+
+model Review {
+  id                   String   @id @default(uuid())
+  bookingId            String   @unique
+  booking              Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  customerId           String
+  customer             User     @relation("CustomerReviews", fields: [customerId], references: [id], onDelete: Restrict)
+  hostId               String
+  host                 User     @relation("HostReviews", fields: [hostId], references: [id], onDelete: Restrict)
+  chargerId            String?
+  charger              Charger? @relation(fields: [chargerId], references: [id], onDelete: SetNull)
+  chargerTitleSnapshot String
+  rating               Int
+  comment              String?
+  isHidden             Boolean  @default(false)
+  moderationReason     String?
+  moderatedAt          DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([chargerId, createdAt])
+  @@index([hostId, createdAt])
+  @@index([customerId, createdAt])
+  @@map("reviews")
+}
+
+model Notification {
+  id               String           @id @default(uuid())
+  recipientId      String
+  recipient        User             @relation("RecipientNotifications", fields: [recipientId], references: [id], onDelete: Cascade)
+  actorId          String?
+  actor            User?            @relation("ActorNotifications", fields: [actorId], references: [id], onDelete: SetNull)
+  type             NotificationType
+  title            String
+  message          String
+  relatedBookingId String?
+  relatedBooking   Booking?         @relation(fields: [relatedBookingId], references: [id], onDelete: SetNull)
+  relatedChargerId String?
+  relatedCharger   Charger?         @relation(fields: [relatedChargerId], references: [id], onDelete: SetNull)
+  isRead           Boolean          @default(false)
+  readAt           DateTime?
+  createdAt        DateTime         @default(now())
+
+  @@index([recipientId, isRead, createdAt])
+  @@index([recipientId, createdAt])
+  @@index([isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model AdminAuditLog {
+  id         String          @id @default(uuid())
+  adminId    String
+  admin      User            @relation("AdminAuditLogs", fields: [adminId], references: [id], onDelete: Restrict)
+  actionType AdminActionType
+  targetType AdminTargetType
+  targetId   String
+  reason     String
+  createdAt  DateTime        @default(now())
+
+  @@index([adminId, createdAt])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}

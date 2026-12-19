@@ -27,13 +27,7 @@ npx prisma migrate deploy
 npm run dev
 ```
 
-### 2. One-Time Admin Setup (`server/`)
-```powershell
-$env:ADMIN_EMAIL="admin@yourdomain.in"
-$env:ADMIN_PASSWORD="<strong-password>"
-$env:ADMIN_NAME="VoltShare Admin"
-npm.cmd run admin:setup
-```
+
 
 ### 3. Frontend (`client/`)
 ```bash
