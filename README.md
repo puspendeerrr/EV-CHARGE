@@ -59,10 +59,13 @@ npm run dev
   - `DATABASE_URL` (Neon connection string with `?sslmode=require`)
   - `JWT_ACCESS_SECRET` (32+ random characters)
   - `JWT_REFRESH_SECRET` (32+ random characters)
-  - `CLIENT_URL` (exact Vercel origin, e.g. `https://your-app.vercel.app`)
-  - `CORS_ORIGIN` (comma-separated allowed Vercel/custom origins, e.g. `https://your-app.vercel.app`)
-  - `COOKIE_SAME_SITE=none`
+  - `CLIENT_URL` (exact frontend origin, e.g. `https://voltshare.algorithyum.in`)
+  - `CORS_ORIGIN` (comma-separated allowed origins, e.g. `https://voltshare.algorithyum.in`)
+  - `TRUST_PROXY_HOPS=1` (Render reverse proxy hop count)
+  - `COOKIE_SAME_SITE=none` while calling `*.onrender.com`, or `COOKIE_SAME_SITE=lax` once same-site `https://api.voltshare.algorithyum.in` DNS/TLS is verified
   - `COOKIE_SECURE=true`
+
+> **Same-Site API Domain Migration (`VS-H02`)**: See [`docs/custom-domain-and-cookies.md`](docs/custom-domain-and-cookies.md) for Render custom domain (`api.voltshare.algorithyum.in`), DNS `CNAME`, Vercel `VITE_API_BASE_URL`, `SameSite=Lax` cookie cutover, and iPhone Safari / iOS PWA testing steps.
 
 ### Frontend on Vercel (`client/`)
 - **Root Directory**: `client`

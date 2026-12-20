@@ -1,5 +1,6 @@
 import {
   BookingStatus,
+  Role,
   type Charger,
   type ConnectorType,
   type PricingType,
@@ -22,11 +23,15 @@ export interface SafeCharger {
   title: string;
   description: string;
   address: string;
+  locality: string | null;
   city: string;
   state: string;
   pinCode: string;
   latitude: number | null;
   longitude: number | null;
+  approximateLatitude: number | null;
+  approximateLongitude: number | null;
+  locationPrecision: 'EXACT';
   connectorType: ConnectorType;
   chargerPowerKw: number;
   pricingType: PricingType;
@@ -38,9 +43,115 @@ export interface SafeCharger {
   updatedAt: Date;
 }
 
+export interface PublicChargerDto {
+  id: string;
+  hostProfileId: string;
+  hostUserId?: string;
+  hostName?: string;
+  title: string;
+  description: string;
+  locality: string | null;
+  city: string;
+  state: string;
+  pinCode: string;
+  approximateLatitude: number | null;
+  approximateLongitude: number | null;
+  locationPrecision: 'APPROXIMATE' | 'AREA_ONLY';
+  connectorType: ConnectorType;
+  chargerPowerKw: number;
+  pricingType: PricingType;
+  price: number;
+  isAvailable: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 type ChargerWithHostName = Charger & {
   hostProfile?: { fullName: string; userId?: string };
 };
+
+const STREET_TOKEN_REGEX =
+  /\b(flat|apt|apartment|floor|flr|house|plot|door|no|number|building|bldg|tower|block|gate|lane|ln|street|st|road|rd|cross|main|avenue|ave|sector|sec|phase|stage|opp|opposite|near|behind|beside)\b/i;
+
+export function extractPublicLocality(
+  address: string,
+  city: string
+): string | null {
+  const segments = address
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  if (segments.length <= 1) {
+    return null;
+  }
+
+  const normalizedCity = city.trim().toLowerCase();
+  for (let i = segments.length - 1; i >= 0; i -= 1) {
+    const candidate = segments[i];
+    if (candidate.toLowerCase() === normalizedCity) {
+      continue;
+    }
+    if (/\d/.test(candidate) || STREET_TOKEN_REGEX.test(candidate)) {
+      continue;
+    }
+    if (candidate.length >= 3 && candidate.length <= 50) {
+      return candidate;
+    }
+  }
+
+  return null;
+}
+
+export function coarsenCoordinate(value: number | null): number | null {
+  if (value === null || !Number.isFinite(value)) {
+    return null;
+  }
+
+  // Deterministic ~2.8 km grid cell center so public map markers cannot pinpoint a private residence
+  const gridSize = 0.025;
+  let snapped = Number(
+    ((Math.floor(value / gridSize) + 0.5) * gridSize).toFixed(4)
+  );
+  if (Math.abs(snapped - value) < 0.002) {
+    snapped = Number((snapped + 0.005).toFixed(4));
+  }
+  return Math.max(-180, Math.min(180, snapped));
+}
+
+export function toPublicChargerDto(
+  charger: ChargerWithHostName
+): PublicChargerDto {
+  const approximateLatitude = coarsenCoordinate(charger.latitude);
+  const approximateLongitude = coarsenCoordinate(charger.longitude);
+  const hasApproxCoords =
+    approximateLatitude !== null && approximateLongitude !== null;
+
+  return {
+    id: charger.id,
+    hostProfileId: charger.hostProfileId,
+    ...(charger.hostProfile?.userId
+      ? { hostUserId: charger.hostProfile.userId }
+      : {}),
+    ...(charger.hostProfile ? { hostName: charger.hostProfile.fullName } : {}),
+    title: charger.title,
+    description: charger.description,
+    locality: extractPublicLocality(charger.address, charger.city),
+    city: charger.city,
+    state: charger.state,
+    pinCode: charger.pinCode,
+    approximateLatitude,
+    approximateLongitude,
+    locationPrecision: hasApproxCoords ? 'APPROXIMATE' : 'AREA_ONLY',
+    connectorType: charger.connectorType,
+    chargerPowerKw: charger.chargerPowerKw,
+    pricingType: charger.pricingType,
+    price: Number(charger.price),
+    isAvailable: charger.isAvailable,
+    createdAt: charger.createdAt,
+    updatedAt: charger.updatedAt,
+  };
+}
 
 export function toSafeCharger(charger: ChargerWithHostName): SafeCharger {
   return {
@@ -53,11 +164,15 @@ export function toSafeCharger(charger: ChargerWithHostName): SafeCharger {
     title: charger.title,
     description: charger.description,
     address: charger.address,
+    locality: extractPublicLocality(charger.address, charger.city),
     city: charger.city,
     state: charger.state,
     pinCode: charger.pinCode,
     latitude: charger.latitude,
     longitude: charger.longitude,
+    approximateLatitude: coarsenCoordinate(charger.latitude),
+    approximateLongitude: coarsenCoordinate(charger.longitude),
+    locationPrecision: 'EXACT',
     connectorType: charger.connectorType,
     chargerPowerKw: charger.chargerPowerKw,
     pricingType: charger.pricingType,
@@ -104,7 +219,7 @@ export async function createCharger(
 }
 
 export interface PublicChargersListResult {
-  chargers: SafeCharger[];
+  chargers: PublicChargerDto[];
   pagination: {
     total: number;
     page: number;
@@ -126,8 +241,8 @@ export async function listPublicAvailableChargers(
     andConditions.push({
       OR: [
         { title: { contains: query.search, mode: 'insensitive' } },
-        { address: { contains: query.search, mode: 'insensitive' } },
         { city: { contains: query.search, mode: 'insensitive' } },
+        { state: { contains: query.search, mode: 'insensitive' } },
         { pinCode: { contains: query.search, mode: 'insensitive' } },
       ],
     });
@@ -216,7 +331,7 @@ export async function listPublicAvailableChargers(
   const totalPages = total === 0 ? 0 : Math.ceil(total / query.limit);
 
   return {
-    chargers: chargers.map(toSafeCharger),
+    chargers: chargers.map(toPublicChargerDto),
     pagination: {
       total,
       page: query.page,
@@ -227,8 +342,9 @@ export async function listPublicAvailableChargers(
 }
 
 export async function getPublicChargerById(
-  chargerId: string
-): Promise<SafeCharger> {
+  chargerId: string,
+  viewerAuth?: { userId: string; role: Role }
+): Promise<PublicChargerDto | SafeCharger> {
   const charger = await prisma.charger.findUnique({
     where: { id: chargerId },
     include: {
@@ -251,7 +367,29 @@ export async function getPublicChargerById(
     throw new AppError('Charger not found', 404, 'CHARGER_NOT_FOUND');
   }
 
-  return toSafeCharger(charger);
+  if (viewerAuth) {
+    const isHostOwner = charger.hostProfile.userId === viewerAuth.userId;
+    const isAdmin = viewerAuth.role === Role.ADMIN;
+
+    if (isHostOwner || isAdmin) {
+      return toSafeCharger(charger);
+    }
+
+    const confirmedBooking = await prisma.booking.findFirst({
+      where: {
+        chargerId: charger.id,
+        customerId: viewerAuth.userId,
+        status: BookingStatus.CONFIRMED,
+      },
+      select: { id: true },
+    });
+
+    if (confirmedBooking) {
+      return toSafeCharger(charger);
+    }
+  }
+
+  return toPublicChargerDto(charger);
 }
 
 export async function listHostChargers(userId: string): Promise<SafeCharger[]> {

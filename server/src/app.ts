@@ -19,7 +19,7 @@ import { AppError } from './utils/appError';
 
 const app = express();
 
-app.set('trust proxy', 1);
+app.set('trust proxy', env.TRUST_PROXY_HOPS);
 
 app.use(helmet());
 app.use(

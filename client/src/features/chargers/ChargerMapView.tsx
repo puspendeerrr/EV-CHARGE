@@ -12,6 +12,7 @@ import { Card } from '../../components/ui/Card';
 import {
   formatChargerPrice,
   formatConnectorLabel,
+  getChargerDisplayCoordinates,
   type Charger,
 } from '../../types/charger';
 
@@ -22,15 +23,24 @@ interface ChargerMapViewProps {
 
 const INDIA_DEFAULT_CENTER = { lat: 20.5937, lng: 78.9629 };
 
-function hasValidCoordinates(
-  charger: Charger
-): charger is Charger & { latitude: number; longitude: number } {
-  return (
-    typeof charger.latitude === 'number' &&
-    Number.isFinite(charger.latitude) &&
-    typeof charger.longitude === 'number' &&
-    Number.isFinite(charger.longitude)
-  );
+interface MappableCharger {
+  charger: Charger;
+  latitude: number;
+  longitude: number;
+  isApproximate: boolean;
+}
+
+function toMappableCharger(charger: Charger): MappableCharger | null {
+  const coords = getChargerDisplayCoordinates(charger);
+  if (!coords) {
+    return null;
+  }
+  return {
+    charger,
+    latitude: coords.latitude,
+    longitude: coords.longitude,
+    isApproximate: coords.isApproximate,
+  };
 }
 
 export function ChargerMapView({
@@ -38,13 +48,16 @@ export function ChargerMapView({
   userCenter = null,
 }: ChargerMapViewProps) {
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim() || '';
-  const [selectedCharger, setSelectedCharger] = useState<
-    (Charger & { latitude: number; longitude: number }) | null
-  >(null);
+  const [selectedEntry, setSelectedEntry] = useState<MappableCharger | null>(
+    null
+  );
   const [mapLoadError, setMapLoadError] = useState(false);
 
   const chargersWithCoords = useMemo(
-    () => chargers.filter(hasValidCoordinates),
+    () =>
+      chargers
+        .map(toMappableCharger)
+        .filter((item): item is MappableCharger => item !== null),
     [chargers]
   );
 
@@ -132,44 +145,53 @@ export function ChargerMapView({
                 gestureHandling="greedy"
                 disableDefaultUI={false}
               >
-                {chargersWithCoords.map((charger) => (
+                {chargersWithCoords.map((entry) => (
                   <Marker
-                    key={charger.id}
+                    key={entry.charger.id}
                     position={{
-                      lat: charger.latitude,
-                      lng: charger.longitude,
+                      lat: entry.latitude,
+                      lng: entry.longitude,
                     }}
-                    title={charger.title}
-                    onClick={() => setSelectedCharger(charger)}
+                    title={entry.charger.title}
+                    onClick={() => setSelectedEntry(entry)}
                   />
                 ))}
 
-                {selectedCharger ? (
+                {selectedEntry ? (
                   <InfoWindow
                     position={{
-                      lat: selectedCharger.latitude,
-                      lng: selectedCharger.longitude,
+                      lat: selectedEntry.latitude,
+                      lng: selectedEntry.longitude,
                     }}
-                    onCloseClick={() => setSelectedCharger(null)}
+                    onCloseClick={() => setSelectedEntry(null)}
                   >
                     <div className="max-w-xs space-y-1.5 p-1 text-slate-900">
                       <h3 className="text-sm font-semibold">
-                        {selectedCharger.title}
+                        {selectedEntry.charger.title}
                       </h3>
                       <p className="text-xs text-slate-600">
-                        {selectedCharger.city}, {selectedCharger.state} —{' '}
-                        {selectedCharger.pinCode}
+                        {selectedEntry.charger.locality
+                          ? `${selectedEntry.charger.locality}, `
+                          : ''}
+                        {selectedEntry.charger.city},{' '}
+                        {selectedEntry.charger.state} —{' '}
+                        {selectedEntry.charger.pinCode}
                       </p>
+                      {selectedEntry.isApproximate ? (
+                        <p className="text-[11px] text-slate-500">
+                          Approximate area (exact address shared after booking confirmation)
+                        </p>
+                      ) : null}
                       <p className="text-xs font-medium text-slate-800">
-                        {formatConnectorLabel(selectedCharger.connectorType)} •{' '}
-                        {selectedCharger.chargerPowerKw} kW •{' '}
+                        {formatConnectorLabel(selectedEntry.charger.connectorType)}{' '}
+                        • {selectedEntry.charger.chargerPowerKw} kW •{' '}
                         {formatChargerPrice(
-                          selectedCharger.price,
-                          selectedCharger.pricingType
+                          selectedEntry.charger.price,
+                          selectedEntry.charger.pricingType
                         )}
                       </p>
                       <Link
-                        to={`/chargers/${selectedCharger.id}`}
+                        to={`/chargers/${selectedEntry.charger.id}`}
                         className="inline-block pt-1 text-xs font-semibold text-emerald-700 hover:underline"
                       >
                         View Details

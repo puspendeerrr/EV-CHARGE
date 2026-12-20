@@ -32,6 +32,7 @@ export function ChargerCard({ charger }: ChargerCardProps) {
             aria-hidden="true"
           />
           <span>
+            {charger.locality ? `${charger.locality}, ` : ''}
             {charger.city}, {charger.state} — {charger.pinCode}
           </span>
         </p>

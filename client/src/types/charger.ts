@@ -6,6 +6,8 @@ export type ConnectorType =
 
 export type PricingType = 'PER_HOUR' | 'PER_KWH';
 
+export type LocationPrecision = 'EXACT' | 'APPROXIMATE' | 'AREA_ONLY';
+
 export interface Charger {
   id: string;
   hostProfileId: string;
@@ -13,12 +15,16 @@ export interface Charger {
   hostName?: string;
   title: string;
   description: string;
-  address: string;
+  address?: string;
+  locality?: string | null;
   city: string;
   state: string;
   pinCode: string;
-  latitude: number | null;
-  longitude: number | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  approximateLatitude?: number | null;
+  approximateLongitude?: number | null;
+  locationPrecision?: LocationPrecision;
   connectorType: ConnectorType;
   chargerPowerKw: number;
   pricingType: PricingType;
@@ -26,6 +32,64 @@ export interface Charger {
   isAvailable: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export function getChargerDisplayCoordinates(charger: Charger): {
+  latitude: number;
+  longitude: number;
+  isApproximate: boolean;
+} | null {
+  if (
+    charger.locationPrecision === 'EXACT' &&
+    typeof charger.latitude === 'number' &&
+    Number.isFinite(charger.latitude) &&
+    typeof charger.longitude === 'number' &&
+    Number.isFinite(charger.longitude)
+  ) {
+    return {
+      latitude: charger.latitude,
+      longitude: charger.longitude,
+      isApproximate: false,
+    };
+  }
+
+  if (
+    typeof charger.approximateLatitude === 'number' &&
+    Number.isFinite(charger.approximateLatitude) &&
+    typeof charger.approximateLongitude === 'number' &&
+    Number.isFinite(charger.approximateLongitude)
+  ) {
+    return {
+      latitude: charger.approximateLatitude,
+      longitude: charger.approximateLongitude,
+      isApproximate: true,
+    };
+  }
+
+  if (
+    typeof charger.latitude === 'number' &&
+    Number.isFinite(charger.latitude) &&
+    typeof charger.longitude === 'number' &&
+    Number.isFinite(charger.longitude)
+  ) {
+    return {
+      latitude: charger.latitude,
+      longitude: charger.longitude,
+      isApproximate: charger.locationPrecision !== 'EXACT',
+    };
+  }
+
+  return null;
+}
+
+export function formatChargerAreaLabel(charger: Charger): string {
+  if (charger.address) {
+    return `${charger.address}, ${charger.city}, ${charger.state} — ${charger.pinCode}`;
+  }
+  if (charger.locality) {
+    return `${charger.locality}, ${charger.city}, ${charger.state} — ${charger.pinCode}`;
+  }
+  return `${charger.city}, ${charger.state} — ${charger.pinCode}`;
 }
 
 export interface CreateChargerPayload {

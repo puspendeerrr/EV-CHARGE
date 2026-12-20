@@ -204,11 +204,54 @@ describe('Phase 03 — Charger Listing CRUD API', () => {
     expect(ids).toContain(availableChargerId);
     expect(ids).not.toContain(unavailableChargerId);
 
+    // VS-H03: Public charger list must never expose exact street address or exact coordinates
+    const listedCharger = (
+      listRes.body.data.chargers as Record<string, unknown>[]
+    ).find((c) => c.id === availableChargerId);
+    expect(listedCharger).toBeDefined();
+    expect(listedCharger).not.toHaveProperty('address');
+    expect(listedCharger).not.toHaveProperty('latitude');
+    expect(listedCharger).not.toHaveProperty('longitude');
+    expect(listedCharger?.city).toBe('Bengaluru');
+    expect(listedCharger?.state).toBe('Karnataka');
+    expect(listedCharger?.pinCode).toBe('560038');
+    expect(listedCharger?.locality).toBe('Indiranagar');
+    expect(listedCharger?.locationPrecision).toBe('APPROXIMATE');
+    expect(listedCharger?.approximateLatitude).not.toBe(
+      validChargerPayload.latitude
+    );
+    expect(listedCharger?.approximateLongitude).not.toBe(
+      validChargerPayload.longitude
+    );
+
+    // VS-H03: Street-number search must not allow exact house-number enumeration
+    const streetProbeRes = await request(app)
+      .get('/api/chargers')
+      .query({ search: '12, 100 Feet Road' });
+    expect(streetProbeRes.status).toBe(200);
+    const probedIds = (
+      streetProbeRes.body.data.chargers as { id: string }[]
+    ).map((c) => c.id);
+    expect(probedIds).not.toContain(availableChargerId);
+
     const detailAvail = await request(app).get(
       `/api/chargers/${availableChargerId}`
     );
     expect(detailAvail.status).toBe(200);
     expect(detailAvail.body.data.charger.isAvailable).toBe(true);
+    expect(detailAvail.body.data.charger).not.toHaveProperty('address');
+    expect(detailAvail.body.data.charger).not.toHaveProperty('latitude');
+    expect(detailAvail.body.data.charger).not.toHaveProperty('longitude');
+
+    // Authorized host owner viewing their own charger sees exact fields via /api/chargers/:id and /api/host/chargers
+    const hostDetailAvail = await request(app)
+      .get(`/api/chargers/${availableChargerId}`)
+      .set('Authorization', `Bearer ${hostAToken}`);
+    expect(hostDetailAvail.status).toBe(200);
+    expect(hostDetailAvail.body.data.charger.address).toBe(
+      validChargerPayload.address
+    );
+    expect(hostDetailAvail.body.data.charger.locationPrecision).toBe('EXACT');
 
     const detailUnavail = await request(app).get(
       `/api/chargers/${unavailableChargerId}`

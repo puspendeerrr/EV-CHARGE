@@ -1,6 +1,10 @@
 import { Role } from '@prisma/client';
 import { Router } from 'express';
-import { requireAuth, requireRole } from '../../middleware/auth.middleware';
+import {
+  optionalAuth,
+  requireAuth,
+  requireRole,
+} from '../../middleware/auth.middleware';
 import { validateBody } from '../../middleware/validate.middleware';
 import {
   createAvailabilityExceptionController,
@@ -25,7 +29,7 @@ const chargerRouter = Router();
 
 chargerRouter.get('/', listPublicChargersController);
 chargerRouter.get('/:id/availability', getChargerAvailabilityController);
-chargerRouter.get('/:id', getPublicChargerController);
+chargerRouter.get('/:id', optionalAuth, getPublicChargerController);
 
 chargerRouter.put(
   '/:id/availability',

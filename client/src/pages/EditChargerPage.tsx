@@ -114,14 +114,14 @@ export function EditChargerPage() {
             initialValues={{
               title: charger.title,
               description: charger.description,
-              address: charger.address,
+              address: charger.address ?? '',
               city: charger.city,
               state: charger.state,
               pinCode: charger.pinCode,
               latitude:
-                charger.latitude !== null ? String(charger.latitude) : '',
+                charger.latitude != null ? String(charger.latitude) : '',
               longitude:
-                charger.longitude !== null ? String(charger.longitude) : '',
+                charger.longitude != null ? String(charger.longitude) : '',
               connectorType: charger.connectorType,
               chargerPowerKw: String(charger.chargerPowerKw),
               pricingType: charger.pricingType,

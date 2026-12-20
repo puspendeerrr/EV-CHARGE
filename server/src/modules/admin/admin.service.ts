@@ -145,7 +145,9 @@ export async function getAdminDashboardStats() {
       hiddenReviews,
     },
     recentRegistrations,
-    recentBookings: recentBookingsRaw.map(toSafeBooking),
+    recentBookings: recentBookingsRaw.map((b) =>
+      toSafeBooking(b, { includeExactAddress: true })
+    ),
     recentChargers: recentChargersRaw.map((c) => ({
       id: c.id,
       title: c.title,
@@ -309,7 +311,10 @@ export async function getAdminUserDetails(userId: string) {
         moderationReason: c.moderationReason,
         createdAt: c.createdAt,
       })) ?? [],
-    bookings: user.customerBookings.map(toSafeBooking),
+    bookings:
+      user.customerBookings.map((b) =>
+        toSafeBooking(b, { includeExactAddress: true })
+      ),
   };
 }
 
@@ -582,7 +587,9 @@ export async function getAdminHostDetails(id: string) {
       moderationReason: c.moderationReason,
       createdAt: c.createdAt,
     })),
-    bookings: user.hostBookings.map(toSafeBooking),
+    bookings: user.hostBookings.map((b) =>
+      toSafeBooking(b, { includeExactAddress: true })
+    ),
     ratingSummary: computeRatingSummary(user.hostReviews.map((r) => r.rating)),
     reviews: user.hostReviews.map((r) => ({
       id: r.id,
@@ -813,7 +820,9 @@ export async function getAdminChargerDetails(chargerId: string) {
         charger.hostProfile.user.isSuspended ||
         !charger.hostProfile.user.isActive,
     },
-    bookings: charger.bookings.map(toSafeBooking),
+    bookings: charger.bookings.map((b) =>
+      toSafeBooking(b, { includeExactAddress: true })
+    ),
     reviews: charger.reviews.map((r) => ({
       id: r.id,
       rating: r.rating,
@@ -924,7 +933,9 @@ export async function listAdminBookings(query: ListAdminBookingsQuery) {
   ]);
 
   return {
-    bookings: bookings.map(toSafeBooking),
+    bookings: bookings.map((b) =>
+      toSafeBooking(b, { includeExactAddress: true })
+    ),
     pagination: buildPagination(total, query.page, query.limit),
   };
 }
@@ -943,7 +954,7 @@ export async function getAdminBookingDetails(bookingId: string) {
     throw new AppError('Booking not found', 404, 'BOOKING_NOT_FOUND');
   }
 
-  return toSafeBooking(booking);
+  return toSafeBooking(booking, { includeExactAddress: true });
 }
 
 export async function listAdminReviews(query: ListAdminReviewsQuery) {

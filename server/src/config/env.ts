@@ -8,10 +8,12 @@ const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(5000),
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
     CLIENT_URL: z.string().url().default('http://localhost:5173'),
     CORS_ORIGIN: z.string().trim().optional(),
     COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
     COOKIE_SECURE: z.enum(['true', 'false']).optional(),
+    COOKIE_DOMAIN: z.string().trim().optional(),
     DATABASE_URL: z.string().trim().optional(),
     JWT_ACCESS_SECRET: z.string().trim().optional(),
     JWT_REFRESH_SECRET: z.string().trim().optional(),
@@ -81,6 +83,7 @@ function buildAllowedOrigins(clientUrl: string, corsOrigin?: string): string[] {
 
 export const env = {
   ...parsed.data,
+  COOKIE_DOMAIN: parsed.data.COOKIE_DOMAIN || undefined,
   DATABASE_URL: parsed.data.DATABASE_URL || undefined,
   JWT_ACCESS_SECRET: parsed.data.JWT_ACCESS_SECRET || undefined,
   JWT_REFRESH_SECRET: parsed.data.JWT_REFRESH_SECRET || undefined,

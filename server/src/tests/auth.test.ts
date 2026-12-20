@@ -2,12 +2,18 @@ import crypto from 'crypto';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import request from 'supertest';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { app } from '../app';
 import { prisma } from '../config/prisma';
 import { requireAuth, requireRole } from '../middleware/auth.middleware';
 import { errorHandler } from '../middleware/error.middleware';
-import { createAuthRateLimiter } from '../middleware/rateLimit.middleware';
+import {
+  createAuthRateLimiter,
+  createLoginEmailRateLimiter,
+  createLoginIpRateLimiter,
+  createRefreshRateLimiter,
+} from '../middleware/rateLimit.middleware';
+import * as authService from '../modules/auth/auth.service';
 
 function extractCookieValue(
   setCookieHeaders: string[] | string | undefined,
@@ -253,5 +259,131 @@ describe('Phase 01 — Authentication API', () => {
     expect(r2.status).toBe(200);
     expect(r3.status).toBe(429);
     expect(r3.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
+  });
+
+  it('VS-H01: atomic refresh rotation rejects concurrent token replay without forking session chains', async () => {
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: testEmail,
+      password: validPassword,
+    });
+    expect(loginRes.status).toBe(200);
+    const cookie =
+      extractCookieValue(loginRes.headers['set-cookie'], 'ev_refresh_token') ??
+      '';
+
+    const [resA, resB] = await Promise.all([
+      request(app).post('/api/auth/refresh').set('Cookie', [cookie]),
+      request(app).post('/api/auth/refresh').set('Cookie', [cookie]),
+    ]);
+
+    const statuses = [resA.status, resB.status].sort();
+    expect(statuses).toEqual([200, 401]);
+    const failedRes = resA.status === 401 ? resA : resB;
+    expect(failedRes.body.error.code).toBe('REFRESH_TOKEN_REUSED');
+  });
+
+  it('VS-M01: preserves refresh cookie on temporary 500 errors and clears cookie only on terminal auth rejection', async () => {
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: testEmail,
+      password: validPassword,
+    });
+    const validCookie =
+      extractCookieValue(loginRes.headers['set-cookie'], 'ev_refresh_token') ??
+      '';
+
+    const spy = vi
+      .spyOn(authService, 'refreshUserSession')
+      .mockRejectedValueOnce(new Error('Temporary database connection error'));
+
+    const tempFailRes = await request(app)
+      .post('/api/auth/refresh')
+      .set('Cookie', [validCookie]);
+    expect(tempFailRes.status).toBe(500);
+
+    // Cookie MUST NOT be cleared when transient 500 occurs
+    const setCookiesOn500 = tempFailRes.headers['set-cookie'] ?? [];
+    const clearedOn500 = (
+      Array.isArray(setCookiesOn500) ? setCookiesOn500 : [setCookiesOn500]
+    ).some((header) => String(header).includes('ev_refresh_token=;'));
+    expect(clearedOn500).toBe(false);
+
+    spy.mockRestore();
+
+    // Terminal invalid token MUST clear cookie
+    const invalidRes = await request(app)
+      .post('/api/auth/refresh')
+      .set('Cookie', ['ev_refresh_token=not-a-valid-jwt']);
+    expect(invalidRes.status).toBe(401);
+    const setCookiesOn401 = invalidRes.headers['set-cookie'] ?? [];
+    const clearedOn401 = (
+      Array.isArray(setCookiesOn401) ? setCookiesOn401 : [setCookiesOn401]
+    ).some((header) => String(header).includes('ev_refresh_token=;'));
+    expect(clearedOn401).toBe(true);
+  });
+
+  it('VS-M02: separates refresh rate limits from login limits and enforces normalized email login throttling', async () => {
+    const isolatedApp = express();
+    isolatedApp.set('trust proxy', 1);
+    isolatedApp.use(express.json());
+    const loginIpLimiter = createLoginIpRateLimiter({
+      windowMs: 60_000,
+      limit: 10,
+    });
+    const loginEmailLimiter = createLoginEmailRateLimiter({
+      windowMs: 60_000,
+      limit: 2,
+    });
+    const refreshLimiter = createRefreshRateLimiter({
+      windowMs: 60_000,
+      limit: 5,
+    });
+
+    isolatedApp.post('/refresh', refreshLimiter, (_req, res) => {
+      res.status(200).json({ ok: true });
+    });
+    isolatedApp.post(
+      '/login',
+      loginIpLimiter,
+      loginEmailLimiter,
+      (req, res) => {
+        const body = req.body as { password?: string };
+        if (body.password !== 'GoodPass123') {
+          res.status(401).json({ ok: false });
+          return;
+        }
+        res.status(200).json({ ok: true });
+      }
+    );
+
+    // 4 refresh calls must not consume the login budget
+    for (let i = 0; i < 4; i += 1) {
+      const r = await request(isolatedApp).post('/refresh');
+      expect(r.status).toBe(200);
+    }
+
+    // Normalized email throttling stops brute force across varying casing/IPs without blocking another account
+    const fail1 = await request(isolatedApp)
+      .post('/login')
+      .set('X-Forwarded-For', '10.0.0.1')
+      .send({ email: 'Victim@Example.COM', password: 'bad' });
+    const fail2 = await request(isolatedApp)
+      .post('/login')
+      .set('X-Forwarded-For', '10.0.0.2')
+      .send({ email: ' victim@example.com ', password: 'bad' });
+    const blocked = await request(isolatedApp)
+      .post('/login')
+      .set('X-Forwarded-For', '10.0.0.3')
+      .send({ email: 'victim@example.com', password: 'bad' });
+
+    expect(fail1.status).toBe(401);
+    expect(fail2.status).toBe(401);
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error.code).toBe('RATE_LIMIT_EXCEEDED');
+
+    const otherUserLogin = await request(isolatedApp)
+      .post('/login')
+      .set('X-Forwarded-For', '10.0.0.4')
+      .send({ email: 'other@example.com', password: 'GoodPass123' });
+    expect(otherUserLogin.status).toBe(200);
   });
 });

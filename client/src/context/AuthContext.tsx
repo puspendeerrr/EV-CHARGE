@@ -4,16 +4,20 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { ApiClientError, apiRequest } from '../services/api';
 import {
+  broadcastAuthSessionCleared,
   fetchCurrentUser,
+  isTerminalAuthError,
   loginUser,
   logoutUser,
   refreshSession,
   registerUser,
+  subscribeToAuthEvents,
 } from '../services/auth.service';
 import type {
   AuthUser,
@@ -44,20 +48,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const accessTokenRef = useRef<string | null>(null);
+  const sessionGenerationRef = useRef(0);
+  const singleFlightRefreshRef = useRef<Promise<string> | null>(null);
+
+  const applySession = useCallback(
+    (nextToken: string, nextUser: AuthUser): void => {
+      sessionGenerationRef.current += 1;
+      accessTokenRef.current = nextToken;
+      setAccessToken(nextToken);
+      setUser(nextUser);
+    },
+    []
+  );
+
+  const clearSessionState = useCallback(
+    (expectedGeneration?: number): void => {
+      if (
+        expectedGeneration !== undefined &&
+        expectedGeneration !== sessionGenerationRef.current
+      ) {
+        return;
+      }
+      sessionGenerationRef.current += 1;
+      accessTokenRef.current = null;
+      setAccessToken(null);
+      setUser(null);
+    },
+    []
+  );
+
   useEffect(() => {
     let active = true;
 
     refreshSession()
       .then((res) => {
         if (active) {
-          setAccessToken(res.data.accessToken);
-          setUser(res.data.user);
+          applySession(res.data.accessToken, res.data.user);
         }
       })
-      .catch(() => {
-        if (active) {
-          setAccessToken(null);
-          setUser(null);
+      .catch((error) => {
+        if (active && isTerminalAuthError(error)) {
+          clearSessionState();
         }
       })
       .finally(() => {
@@ -66,36 +98,74 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       });
 
+    const unsubscribe = subscribeToAuthEvents(() => {
+      if (active) {
+        clearSessionState();
+      }
+    });
+
     return () => {
       active = false;
+      unsubscribe();
     };
-  }, []);
+  }, [applySession, clearSessionState]);
 
-  const login = useCallback(async (payload: LoginPayload): Promise<AuthUser> => {
-    const res = await loginUser(payload);
-    setAccessToken(res.data.accessToken);
-    setUser(res.data.user);
-    return res.data.user;
-  }, []);
+  const runSingleFlightRefresh = useCallback(
+    async (failedToken: string | null): Promise<string> => {
+      const currentToken = accessTokenRef.current;
+      if (currentToken && currentToken !== failedToken) {
+        return currentToken;
+      }
+
+      if (!singleFlightRefreshRef.current) {
+        const generationAtStart = sessionGenerationRef.current;
+        singleFlightRefreshRef.current = refreshSession()
+          .then((res) => {
+            applySession(res.data.accessToken, res.data.user);
+            return res.data.accessToken;
+          })
+          .catch((refreshError) => {
+            if (isTerminalAuthError(refreshError)) {
+              clearSessionState(generationAtStart);
+              broadcastAuthSessionCleared();
+            }
+            throw refreshError;
+          })
+          .finally(() => {
+            singleFlightRefreshRef.current = null;
+          });
+      }
+
+      return singleFlightRefreshRef.current;
+    },
+    [applySession, clearSessionState]
+  );
+
+  const login = useCallback(
+    async (payload: LoginPayload): Promise<AuthUser> => {
+      const res = await loginUser(payload);
+      applySession(res.data.accessToken, res.data.user);
+      return res.data.user;
+    },
+    [applySession]
+  );
 
   const register = useCallback(
     async (payload: RegisterPayload): Promise<AuthUser> => {
       const res = await registerUser(payload);
-      setAccessToken(res.data.accessToken);
-      setUser(res.data.user);
+      applySession(res.data.accessToken, res.data.user);
       return res.data.user;
     },
-    []
+    [applySession]
   );
 
   const logout = useCallback(async (): Promise<void> => {
     try {
       await logoutUser();
     } finally {
-      setAccessToken(null);
-      setUser(null);
+      clearSessionState();
     }
-  }, []);
+  }, [clearSessionState]);
 
   const updateUser = useCallback((nextUser: AuthUser): void => {
     setUser(nextUser);
@@ -106,51 +176,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       path: string,
       options: { method?: string; body?: unknown } = {}
     ): Promise<T> => {
+      const tokenUsed = accessTokenRef.current;
       try {
         return await apiRequest<T>(path, {
           ...options,
-          accessToken,
+          accessToken: tokenUsed,
         });
       } catch (error) {
-        if (error instanceof ApiClientError && error.status === 401) {
-          try {
-            const refreshed = await refreshSession();
-            setAccessToken(refreshed.data.accessToken);
-            setUser(refreshed.data.user);
-            return await apiRequest<T>(path, {
-              ...options,
-              accessToken: refreshed.data.accessToken,
-            });
-          } catch {
-            setAccessToken(null);
-            setUser(null);
-            throw error;
-          }
+        if (!(error instanceof ApiClientError) || error.status !== 401) {
+          throw error;
         }
-        throw error;
+
+        const nextToken = await runSingleFlightRefresh(tokenUsed);
+        // Single bounded retry after refresh; never loop indefinitely on repeated 401s
+        return await apiRequest<T>(path, {
+          ...options,
+          accessToken: nextToken,
+        });
       }
     },
-    [accessToken]
+    [runSingleFlightRefresh]
   );
 
   const refreshUserProfile = useCallback(async (): Promise<AuthUser | null> => {
-    if (!accessToken) {
+    const tokenUsed = accessTokenRef.current;
+    if (!tokenUsed) {
       return null;
     }
+
     try {
-      const res = await fetchCurrentUser(accessToken);
+      const res = await fetchCurrentUser(tokenUsed);
       setUser(res.data.user);
       return res.data.user;
     } catch (error) {
-      if (error instanceof ApiClientError && error.status === 401) {
-        const refreshed = await refreshSession();
-        setAccessToken(refreshed.data.accessToken);
-        setUser(refreshed.data.user);
-        return refreshed.data.user;
+      if (!(error instanceof ApiClientError) || error.status !== 401) {
+        throw error;
       }
-      throw error;
+
+      const nextToken = await runSingleFlightRefresh(tokenUsed);
+      const retryRes = await fetchCurrentUser(nextToken);
+      setUser(retryRes.data.user);
+      return retryRes.data.user;
     }
-  }, [accessToken]);
+  }, [runSingleFlightRefresh]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

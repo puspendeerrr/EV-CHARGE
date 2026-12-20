@@ -21,7 +21,8 @@ export interface Booking {
   hostId: string;
   chargerId: string | null;
   chargerTitle: string;
-  chargerAddress: string;
+  chargerAddress: string | null;
+  isExactAddressVisible?: boolean;
   chargerCity: string;
   chargerState: string;
   chargerPinCode: string;

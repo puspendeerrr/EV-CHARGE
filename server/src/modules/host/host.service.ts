@@ -189,7 +189,9 @@ export async function getHostDashboardSummary(
     }),
   ]);
 
-  const bookingRequests = rawBookings.map(toSafeBooking);
+  const bookingRequests = rawBookings.map((b) =>
+    toSafeBooking(b, { viewerUserId: userId })
+  );
   const pendingBookingRequests = bookingRequests.filter(
     (b) => b.status === BookingStatus.PENDING
   ).length;

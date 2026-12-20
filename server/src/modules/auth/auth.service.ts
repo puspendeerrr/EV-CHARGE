@@ -236,15 +236,36 @@ export async function refreshUserSession(
   );
   const newTokenHash = hashToken(newRefreshToken);
 
-  await prisma.$transaction([
-    prisma.refreshToken.update({
-      where: { id: storedToken.id },
+  await prisma.$transaction(async (tx) => {
+    const revoked = await tx.refreshToken.updateMany({
+      where: {
+        id: storedToken.id,
+        revokedAt: null,
+      },
       data: {
         revokedAt: new Date(),
         replacedByTokenHash: newTokenHash,
       },
-    }),
-    prisma.refreshToken.create({
+    });
+
+    if (revoked.count === 0) {
+      await tx.refreshToken.updateMany({
+        where: {
+          familyId: storedToken.familyId,
+          revokedAt: null,
+        },
+        data: {
+          revokedAt: new Date(),
+        },
+      });
+      throw new AppError(
+        'Refresh token reuse detected. Session revoked.',
+        401,
+        'REFRESH_TOKEN_REUSED'
+      );
+    }
+
+    await tx.refreshToken.create({
       data: {
         id: newTokenId,
         tokenHash: newTokenHash,
@@ -254,8 +275,8 @@ export async function refreshUserSession(
         userAgent: meta.userAgent,
         ipAddress: meta.ipAddress,
       },
-    }),
-  ]);
+    });
+  });
 
   return {
     accessToken: newAccessToken,

@@ -384,4 +384,66 @@ describe('Phase 03 — Charger Listing UI & CRUD', () => {
       expect(screen.getByText('No chargers listed yet')).toBeInTheDocument();
     });
   });
+
+  it('renders public ChargerDetailsPage with locality and approximate area without exposing exact address', async () => {
+    const publicSanitizedCharger = {
+      id: sampleCharger.id,
+      hostProfileId: sampleCharger.hostProfileId,
+      hostName: sampleCharger.hostName,
+      title: sampleCharger.title,
+      description: sampleCharger.description,
+      locality: 'Indiranagar',
+      city: 'Bengaluru',
+      state: 'Karnataka',
+      pinCode: '560038',
+      approximateLatitude: 12.9875,
+      approximateLongitude: 77.6375,
+      locationPrecision: 'APPROXIMATE' as const,
+      connectorType: sampleCharger.connectorType,
+      chargerPowerKw: sampleCharger.chargerPowerKw,
+      pricingType: sampleCharger.pricingType,
+      price: sampleCharger.price,
+      isAvailable: true,
+      createdAt: sampleCharger.createdAt,
+      updatedAt: sampleCharger.updatedAt,
+    };
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith('/auth/refresh')) {
+          return Promise.resolve({
+            ok: false,
+            status: 401,
+            json: async () => ({
+              success: false,
+              error: { code: 'REFRESH_TOKEN_MISSING', message: 'Missing' },
+            }),
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            data: { charger: publicSanitizedCharger },
+          }),
+        });
+      })
+    );
+
+    renderWithAuth(`/chargers/${sampleCharger.id}`);
+
+    expect(
+      await screen.findByText(/Indiranagar, Bengaluru, Karnataka — 560038/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Exact street address and navigation pin are revealed/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Approximate area/i)).toBeInTheDocument();
+    expect(
+      screen.queryByText(/12 Indiranagar 100 Feet Road/i)
+    ).not.toBeInTheDocument();
+  });
 });

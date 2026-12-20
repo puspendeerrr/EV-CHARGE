@@ -390,4 +390,52 @@ describe('Phase 06 — Booking UI, Validation & Management', () => {
     );
     expect(await screen.findByText('Completed')).toBeInTheDocument();
   });
+
+  it('hides exact charger street address on BookingDetailsPage until booking is CONFIRMED', async () => {
+    const pendingRedacted = {
+      ...sampleBooking,
+      status: 'PENDING' as const,
+      chargerAddress: null,
+      isExactAddressVisible: false,
+    };
+
+    const fetchMock = vi.fn().mockImplementation((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('/auth/refresh')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            data: { accessToken: 'mem-token', user: customerUser },
+          }),
+        });
+      }
+      if (url.endsWith(`/bookings/${sampleBooking.id}`)) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            data: { booking: pendingRedacted },
+          }),
+        });
+      }
+      return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderRoutes(`/bookings/${sampleBooking.id}`);
+
+    expect(await screen.findByText('VS-20261221-A1B2C3')).toBeInTheDocument();
+    expect(
+      screen.queryByText(/12 Indiranagar 100 Feet Road/i)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Bengaluru, Karnataka — 560038/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Exact street address is visible only/i)
+    ).toBeInTheDocument();
+  });
 });

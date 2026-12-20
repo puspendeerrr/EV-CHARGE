@@ -56,6 +56,48 @@ export async function requireAuth(
   }
 }
 
+export async function optionalAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    req.auth = undefined;
+    next();
+    return;
+  }
+
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    req.auth = undefined;
+    next();
+    return;
+  }
+
+  try {
+    const payload = verifyAccessToken(token);
+    const user = await prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, role: true, isActive: true, isSuspended: true },
+    });
+
+    if (user && user.isActive && !user.isSuspended) {
+      req.auth = {
+        userId: user.id,
+        role: user.role,
+      };
+    } else {
+      req.auth = undefined;
+    }
+    next();
+  } catch {
+    // Public endpoints gracefully degrade to anonymous when an unverified/expired optional token is supplied
+    req.auth = undefined;
+    next();
+  }
+}
+
 export function requireRole(...allowedRoles: Role[]) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.auth) {

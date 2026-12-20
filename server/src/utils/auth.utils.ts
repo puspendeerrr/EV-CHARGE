@@ -155,6 +155,7 @@ export function getRefreshCookieOptions(): CookieOptions {
     httpOnly: true,
     secure: resolveCookieSecure(),
     sameSite: env.COOKIE_SAME_SITE,
+    ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
     path: '/api/auth',
     maxAge: parseDurationToMs(env.JWT_REFRESH_EXPIRES_IN),
   };
@@ -165,6 +166,7 @@ export function getClearRefreshCookieOptions(): CookieOptions {
     httpOnly: true,
     secure: resolveCookieSecure(),
     sameSite: env.COOKIE_SAME_SITE,
+    ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
     path: '/api/auth',
   };
 }

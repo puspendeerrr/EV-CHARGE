@@ -74,7 +74,7 @@ export async function getPublicChargerController(
 ): Promise<void> {
   try {
     const chargerId = parseChargerId(req);
-    const charger = await getPublicChargerById(chargerId);
+    const charger = await getPublicChargerById(chargerId, req.auth);
     res.status(200).json({
       success: true,
       data: { charger },

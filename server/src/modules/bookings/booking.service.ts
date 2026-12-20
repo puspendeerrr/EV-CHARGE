@@ -39,7 +39,8 @@ export interface SafeBooking {
   hostId: string;
   chargerId: string | null;
   chargerTitle: string;
-  chargerAddress: string;
+  chargerAddress: string | null;
+  isExactAddressVisible: boolean;
   chargerCity: string;
   chargerState: string;
   chargerPinCode: string;
@@ -72,7 +73,40 @@ type BookingWithParticipants = Booking & {
   review?: { id: string } | null;
 };
 
-export function toSafeBooking(booking: BookingWithParticipants): SafeBooking {
+export interface BookingVisibilityOptions {
+  viewerUserId?: string;
+  includeExactAddress?: boolean;
+}
+
+export function canViewerSeeExactBookingAddress(
+  booking: Pick<Booking, 'customerId' | 'hostId' | 'status'>,
+  options?: BookingVisibilityOptions
+): boolean {
+  if (options?.includeExactAddress) {
+    return true;
+  }
+  const viewerUserId = options?.viewerUserId;
+  if (!viewerUserId) {
+    return false;
+  }
+  if (viewerUserId === booking.hostId) {
+    return true;
+  }
+  return (
+    viewerUserId === booking.customerId &&
+    booking.status === BookingStatus.CONFIRMED
+  );
+}
+
+export function toSafeBooking(
+  booking: BookingWithParticipants,
+  options?: BookingVisibilityOptions
+): SafeBooking {
+  const isExactAddressVisible = canViewerSeeExactBookingAddress(
+    booking,
+    options
+  );
+
   return {
     id: booking.id,
     bookingNumber: booking.bookingNumber,
@@ -80,7 +114,10 @@ export function toSafeBooking(booking: BookingWithParticipants): SafeBooking {
     hostId: booking.hostId,
     chargerId: booking.chargerId,
     chargerTitle: booking.chargerTitleSnapshot,
-    chargerAddress: booking.chargerAddressSnapshot,
+    chargerAddress: isExactAddressVisible
+      ? booking.chargerAddressSnapshot
+      : null,
+    isExactAddressVisible,
     chargerCity: booking.chargerCitySnapshot,
     chargerState: booking.chargerStateSnapshot,
     chargerPinCode: booking.chargerPinCodeSnapshot,
@@ -308,7 +345,7 @@ export async function createBooking(
         },
       });
 
-      return toSafeBooking(created);
+      return toSafeBooking(created, { viewerUserId: customerId });
     },
     { timeout: 15000 }
   );
@@ -341,7 +378,7 @@ export async function listCustomerBookings(
     },
   });
 
-  return bookings.map(toSafeBooking);
+  return bookings.map((b) => toSafeBooking(b, { viewerUserId: customerId }));
 }
 
 export async function listHostBookings(
@@ -358,7 +395,7 @@ export async function listHostBookings(
     },
   });
 
-  return bookings.map(toSafeBooking);
+  return bookings.map((b) => toSafeBooking(b, { viewerUserId: hostUserId }));
 }
 
 export async function getBookingByIdForParticipant(
@@ -386,7 +423,7 @@ export async function getBookingByIdForParticipant(
     );
   }
 
-  return toSafeBooking(booking);
+  return toSafeBooking(booking, { viewerUserId: userId });
 }
 
 async function transitionHostBookingStatus(params: {
@@ -415,7 +452,7 @@ async function transitionHostBookingStatus(params: {
         host: { select: PARTICIPANT_SELECT },
       },
     });
-    return toSafeBooking(updated);
+    return toSafeBooking(updated, { viewerUserId: params.hostUserId });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -562,7 +599,7 @@ export async function cancelBooking(
         host: { select: PARTICIPANT_SELECT },
       },
     });
-    safeBooking = toSafeBooking(updated);
+    safeBooking = toSafeBooking(updated, { viewerUserId: userId });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&

@@ -29,14 +29,16 @@ import {
 } from '../types/availability';
 import type { ChargerReviewsData } from '../types/review';
 import {
+  formatChargerAreaLabel,
   formatChargerPrice,
   formatConnectorLabel,
+  getChargerDisplayCoordinates,
   type Charger,
 } from '../types/charger';
 
 export function ChargerDetailsPage() {
   const { id } = useParams<{ id: string }>();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, authorizedRequest } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -61,8 +63,15 @@ export function ChargerDetailsPage() {
     setIsLoading(true);
     setError(null);
 
+    const chargerPromise = isAuthenticated
+      ? authorizedRequest<{ success: true; data: { charger: Charger } }>(
+          `/chargers/${id}`,
+          { method: 'GET' }
+        ).then((res) => res.data.charger)
+      : fetchPublicChargerById(id);
+
     Promise.all([
-      fetchPublicChargerById(id),
+      chargerPromise,
       fetchChargerAvailability(id).catch(() => null),
       fetchPublicChargerReviews(id).catch(() => null),
     ])
@@ -91,7 +100,7 @@ export function ChargerDetailsPage() {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, isAuthenticated, authorizedRequest]);
 
   const hasValidAvailability = Boolean(
     availability &&
@@ -121,13 +130,10 @@ export function ChargerDetailsPage() {
   const hasMapsKey = Boolean(
     import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim()
   );
-  const hasCoordinates = Boolean(
-    charger &&
-      typeof charger.latitude === 'number' &&
-      Number.isFinite(charger.latitude) &&
-      typeof charger.longitude === 'number' &&
-      Number.isFinite(charger.longitude)
-  );
+  const displayCoords = charger
+    ? getChargerDisplayCoordinates(charger)
+    : null;
+  const hasCoordinates = Boolean(displayCoords);
 
   useEffect(() => {
     if (!isLoading && location.hash === '#reviews') {
@@ -176,11 +182,14 @@ export function ChargerDetailsPage() {
                   </h1>
                   <p className="flex items-center gap-1.5 text-sm text-slate-600">
                     <MapPin className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                    <span>
-                      {charger.address}, {charger.city}, {charger.state} —{' '}
-                      {charger.pinCode}
-                    </span>
+                    <span>{formatChargerAreaLabel(charger)}</span>
                   </p>
+                  {!charger.address ? (
+                    <p className="text-xs text-slate-500">
+                      Exact street address and navigation pin are revealed after a
+                      host confirms your booking.
+                    </p>
+                  ) : null}
                 </div>
                 <div className="flex flex-col items-start gap-2 sm:items-end">
                   <Badge variant={charger.isAvailable ? 'success' : 'error'}>
@@ -244,13 +253,17 @@ export function ChargerDetailsPage() {
                     </dd>
                   </div>
                 ) : null}
-                {charger.latitude !== null && charger.longitude !== null ? (
+                {displayCoords ? (
                   <div className="rounded-lg bg-slate-50 p-3.5">
                     <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                      Coordinates
+                      {displayCoords.isApproximate
+                        ? 'Map Area'
+                        : 'Coordinates'}
                     </dt>
                     <dd className="mt-1 font-mono text-xs text-slate-900">
-                      {charger.latitude}, {charger.longitude}
+                      {displayCoords.isApproximate
+                        ? `Approximate area (~2 km radius): ${displayCoords.latitude.toFixed(2)}, ${displayCoords.longitude.toFixed(2)}`
+                        : `${displayCoords.latitude}, ${displayCoords.longitude}`}
                     </dd>
                   </div>
                 ) : null}

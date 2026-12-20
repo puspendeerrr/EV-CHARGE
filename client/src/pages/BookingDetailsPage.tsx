@@ -195,9 +195,16 @@ export function BookingDetailsPage() {
                     {booking.chargerTitle}
                   </h1>
                   <p className="text-sm text-slate-600">
-                    {booking.chargerAddress}, {booking.chargerCity},{' '}
-                    {booking.chargerState} — {booking.chargerPinCode}
+                    {booking.chargerAddress
+                      ? `${booking.chargerAddress}, ${booking.chargerCity}, ${booking.chargerState} — ${booking.chargerPinCode}`
+                      : `${booking.chargerCity}, ${booking.chargerState} — ${booking.chargerPinCode}`}
                   </p>
+                  {!booking.chargerAddress ? (
+                    <p className="text-xs text-slate-500">
+                      Exact street address is visible only to the host and to
+                      customers with a confirmed booking.
+                    </p>
+                  ) : null}
                 </div>
                 <Badge variant={getBookingStatusBadgeVariant(booking.status)}>
                   {formatBookingStatusLabel(booking.status)}

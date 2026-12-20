@@ -80,6 +80,15 @@ export async function loginController(
   }
 }
 
+const TERMINAL_REFRESH_ERROR_CODES = new Set([
+  'REFRESH_TOKEN_MISSING',
+  'INVALID_REFRESH_TOKEN',
+  'REFRESH_TOKEN_EXPIRED',
+  'REFRESH_TOKEN_REUSED',
+  'ACCOUNT_SUSPENDED',
+  'ACCOUNT_DISABLED',
+]);
+
 export async function refreshController(
   req: Request,
   res: Response,
@@ -109,7 +118,14 @@ export async function refreshController(
       },
     });
   } catch (error) {
-    res.clearCookie(REFRESH_COOKIE_NAME, getClearRefreshCookieOptions());
+    // Only clear the HTTP-only refresh cookie when the token/account is definitively rejected.
+    // Transient 5xx errors (e.g., temporary DB outages) must preserve the cookie so the session survives recovery.
+    if (
+      error instanceof AppError &&
+      TERMINAL_REFRESH_ERROR_CODES.has(error.code)
+    ) {
+      res.clearCookie(REFRESH_COOKIE_NAME, getClearRefreshCookieOptions());
+    }
     next(error);
   }
 }

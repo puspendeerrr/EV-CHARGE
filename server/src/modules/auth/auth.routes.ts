@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth.middleware';
-import { authRateLimiter } from '../../middleware/rateLimit.middleware';
+import {
+  loginEmailRateLimiter,
+  loginIpRateLimiter,
+  refreshRateLimiter,
+  registerRateLimiter,
+} from '../../middleware/rateLimit.middleware';
 import { validateBody } from '../../middleware/validate.middleware';
 import {
   getMeController,
@@ -15,19 +20,20 @@ const authRouter = Router();
 
 authRouter.post(
   '/register',
-  authRateLimiter,
+  registerRateLimiter,
   validateBody(registerSchema),
   registerController
 );
 
 authRouter.post(
   '/login',
-  authRateLimiter,
+  loginIpRateLimiter,
   validateBody(loginSchema),
+  loginEmailRateLimiter,
   loginController
 );
 
-authRouter.post('/refresh', authRateLimiter, refreshController);
+authRouter.post('/refresh', refreshRateLimiter, refreshController);
 
 authRouter.post('/logout', logoutController);
 

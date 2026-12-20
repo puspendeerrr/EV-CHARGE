@@ -541,5 +541,80 @@ describe('Phase 06 — Booking System API', () => {
       `Deletable Charger ${suffix}`
     );
     expect(afterDelBooking.body.data.booking.totalAmount).toBe(100);
+    // Customer COMPLETED booking hides exact street address (only CONFIRMED & host receive exact address)
+    expect(afterDelBooking.body.data.booking.chargerAddress).toBeNull();
+  });
+
+  it('VS-H03: reveals exact charger address only to CONFIRMED booking customers and the authorized host', async () => {
+    const createRes = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', `Bearer ${customerAToken}`)
+      .send({
+        chargerId: kwhChargerId,
+        bookingDate: futureMonday2,
+        startTime: '14:00',
+        endTime: '15:00',
+        estimatedEnergyKwh: 10,
+      });
+    expect(createRes.status).toBe(201);
+    const bookingId = createRes.body.data.booking.id as string;
+
+    // 1. Customer of PENDING booking MUST NOT see exact address on booking or charger detail
+    expect(createRes.body.data.booking.chargerAddress).toBeNull();
+    expect(createRes.body.data.booking.isExactAddressVisible).toBe(false);
+
+    const pendingChargerDetail = await request(app)
+      .get(`/api/chargers/${kwhChargerId}`)
+      .set('Authorization', `Bearer ${customerAToken}`);
+    expect(pendingChargerDetail.status).toBe(200);
+    expect(pendingChargerDetail.body.data.charger).not.toHaveProperty('address');
+
+    // 2. Host ALWAYS sees exact address on host bookings
+    const hostBookingsRes = await request(app)
+      .get('/api/bookings/host')
+      .set('Authorization', `Bearer ${hostToken}`);
+    expect(hostBookingsRes.status).toBe(200);
+    const hostView = (
+      hostBookingsRes.body.data.bookings as {
+        id: string;
+        chargerAddress: string | null;
+      }[]
+    ).find((b) => b.id === bookingId);
+    expect(hostView?.chargerAddress).toBe('24 Indiranagar');
+
+    // 3. Host confirms booking -> Customer A now sees exact address on booking & charger detail
+    const confirmRes = await request(app)
+      .patch(`/api/bookings/${bookingId}/confirm`)
+      .set('Authorization', `Bearer ${hostToken}`)
+      .send({});
+    expect(confirmRes.status).toBe(200);
+
+    const confirmedCustomerBooking = await request(app)
+      .get(`/api/bookings/${bookingId}`)
+      .set('Authorization', `Bearer ${customerAToken}`);
+    expect(confirmedCustomerBooking.status).toBe(200);
+    expect(confirmedCustomerBooking.body.data.booking.chargerAddress).toBe(
+      '24 Indiranagar'
+    );
+    expect(
+      confirmedCustomerBooking.body.data.booking.isExactAddressVisible
+    ).toBe(true);
+
+    const confirmedChargerDetail = await request(app)
+      .get(`/api/chargers/${kwhChargerId}`)
+      .set('Authorization', `Bearer ${customerAToken}`);
+    expect(confirmedChargerDetail.status).toBe(200);
+    expect(confirmedChargerDetail.body.data.charger.address).toBe(
+      '24 Indiranagar'
+    );
+
+    // 4. Unrelated Customer B cannot see booking (403) and still gets sanitized charger detail
+    const unrelatedChargerDetail = await request(app)
+      .get(`/api/chargers/${kwhChargerId}`)
+      .set('Authorization', `Bearer ${customerBToken}`);
+    expect(unrelatedChargerDetail.status).toBe(200);
+    expect(unrelatedChargerDetail.body.data.charger).not.toHaveProperty(
+      'address'
+    );
   });
 });
