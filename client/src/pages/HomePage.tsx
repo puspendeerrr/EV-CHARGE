@@ -519,6 +519,24 @@ export function HomePage() {
           </div>
           <div className="flex flex-wrap gap-2 pt-1">
             <Link
+              to="/how-it-works"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              How It Works
+            </Link>
+            <Link
+              to="/customer-guide"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              Customer Guide
+            </Link>
+            <Link
+              to="/host-guide"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              Host Guide
+            </Link>
+            <Link
               to="/guides"
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
             >
@@ -529,6 +547,12 @@ export function HomePage() {
               className={buttonVariants({ variant: 'ghost', size: 'sm' })}
             >
               About VoltShare
+            </Link>
+            <Link
+              to="/support"
+              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            >
+              Support
             </Link>
           </div>
         </Card>

@@ -1,15 +1,21 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
+import { ALL_FAQ_ITEMS } from '../data/faqData';
+import { LEGACY_GUIDE_SLUG_REDIRECTS } from '../data/guidesData';
 import { sanitizeAnalyticsParams } from '../utils/analytics';
 import { AboutPage } from './AboutPage';
+import { CustomerGuidePage } from './CustomerGuidePage';
 import { FaqPage } from './FaqPage';
 import { GuideDetailPage } from './GuideDetailPage';
 import { GuidesPage } from './GuidesPage';
+import { HostGuidePage } from './HostGuidePage';
+import { HowItWorksPage } from './HowItWorksPage';
 import { LocalChargingPage } from './LocalChargingPage';
 import { LoginPage } from './LoginPage';
 import { NotFoundPage } from './NotFoundPage';
+import { SupportPage } from './SupportPage';
 
 function stubAnonymousFetch() {
   vi.stubGlobal(
@@ -90,7 +96,7 @@ describe('Organic Growth, SEO, AEO, GEO & Local SEO Pages', () => {
     );
   });
 
-  it('renders FaqPage with AEO answers, connector comparison table, and FAQPage JSON-LD', async () => {
+  it('renders FaqPage with all 18 Customer and Host AEO answers, connector comparison table, and FAQPage JSON-LD', async () => {
     render(
       <MemoryRouter initialEntries={['/faq']}>
         <FaqPage />
@@ -101,23 +107,100 @@ describe('Organic Growth, SEO, AEO, GEO & Local SEO Pages', () => {
       screen.getByRole('heading', { name: /frequently asked questions/i })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /what is ev charger sharing\?/i })
+      screen.getByRole('heading', {
+        name: /how does private ev charger sharing work\?/i,
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /how can i share my private ev charger\?/i,
+      })
     ).toBeInTheDocument();
     expect(
       screen.getByText(/indian ev connector comparison/i)
     ).toBeInTheDocument();
+    expect(ALL_FAQ_ITEMS).toHaveLength(18);
 
     await waitFor(() => {
       const jsonLdScripts = Array.from(
         document.head.querySelectorAll('script[data-voltshare-jsonld="true"]')
       ).map((s) => s.textContent ?? '');
-      expect(jsonLdScripts.some((txt) => txt.includes('"@type":"FAQPage"'))).toBe(
-        true
+      const faqSchema = jsonLdScripts.find((txt) =>
+        txt.includes('"@type":"FAQPage"')
       );
+      expect(faqSchema).toBeDefined();
+      const parsed = JSON.parse(faqSchema ?? '{}') as {
+        mainEntity?: unknown[];
+      };
+      expect(parsed.mainEntity).toHaveLength(18);
     });
   });
 
-  it('renders GuidesPage 20-article roadmap and GuideDetailPage with Article JSON-LD', async () => {
+  it('renders HowItWorksPage, CustomerGuidePage, HostGuidePage, and SupportPage with canonical metadata and brand consistency', async () => {
+    render(
+      <MemoryRouter initialEntries={['/how-it-works']}>
+        <HowItWorksPage />
+      </MemoryRouter>
+    );
+    expect(
+      screen.getByRole('heading', { name: /how voltshare india works/i })
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')
+      ).toBe('https://voltshare.algorithyum.in/how-it-works');
+    });
+
+    cleanup();
+
+    render(
+      <MemoryRouter initialEntries={['/customer-guide']}>
+        <CustomerGuidePage />
+      </MemoryRouter>
+    );
+    expect(
+      screen.getByRole('heading', { name: /voltshare india customer guide/i })
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')
+      ).toBe('https://voltshare.algorithyum.in/customer-guide');
+    });
+
+    cleanup();
+
+    render(
+      <MemoryRouter initialEntries={['/host-guide']}>
+        <HostGuidePage />
+      </MemoryRouter>
+    );
+    expect(
+      screen.getByRole('heading', { name: /voltshare india charger host guide/i })
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')
+      ).toBe('https://voltshare.algorithyum.in/host-guide');
+    });
+
+    cleanup();
+
+    render(
+      <MemoryRouter initialEntries={['/support']}>
+        <SupportPage />
+      </MemoryRouter>
+    );
+    expect(
+      screen.getByRole('heading', { name: /voltshare india support information/i })
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')
+      ).toBe('https://voltshare.algorithyum.in/support');
+    });
+  });
+
+  it('renders GuidesPage, canonical GEO guide details with facts/sources/Article JSON-LD, and redirects legacy slugs', async () => {
     render(
       <MemoryRouter initialEntries={['/guides']}>
         <Routes>
@@ -134,7 +217,7 @@ describe('Organic Growth, SEO, AEO, GEO & Local SEO Pages', () => {
       screen.getByText(/20-Article India Roadmap/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Complete Guide to EV Charging in India/i)
+      screen.getByText(/Private EV Charger Sharing in India: Complete Guide/i)
     ).toBeInTheDocument();
 
     cleanup();
@@ -144,6 +227,15 @@ describe('Organic Growth, SEO, AEO, GEO & Local SEO Pages', () => {
         initialEntries={['/guides/type-2-vs-ccs2-ev-charging-india']}
       >
         <Routes>
+          {Object.entries(LEGACY_GUIDE_SLUG_REDIRECTS).map(
+            ([oldSlug, newSlug]) => (
+              <Route
+                key={oldSlug}
+                path={`/guides/${oldSlug}`}
+                element={<Navigate to={`/guides/${newSlug}`} replace />}
+              />
+            )
+          )}
           <Route path="/guides/:slug" element={<GuideDetailPage />} />
         </Routes>
       </MemoryRouter>
@@ -151,7 +243,15 @@ describe('Organic Growth, SEO, AEO, GEO & Local SEO Pages', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: /Type 2 vs CCS2 EV Charging in India/i,
+        name: /EV Charging Connector Compatibility Guide/i,
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /verified facts/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', {
+        name: /primary references & editorial attribution/i,
       })
     ).toBeInTheDocument();
     await waitFor(() => {

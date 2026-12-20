@@ -1,6 +1,10 @@
-export const SITE_NAME = 'VoltShare India';
+import { BRAND_ENTITY } from '../data/brandEntity';
+
+export const SITE_NAME = BRAND_ENTITY.name;
 export const SITE_BASE_URL = 'https://voltshare.algorithyum.in';
 export const DEFAULT_OG_IMAGE = `${SITE_BASE_URL}/pwa-512x512.png`;
+export const ORG_JSONLD_ID = `${SITE_BASE_URL}/#organization`;
+export const WEBSITE_JSONLD_ID = `${SITE_BASE_URL}/#website`;
 
 export function buildCanonicalUrl(path: string): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
@@ -14,14 +18,14 @@ export function buildOrganizationJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: SITE_NAME,
-    url: `${SITE_BASE_URL}/`,
+    '@id': ORG_JSONLD_ID,
+    name: BRAND_ENTITY.name,
+    url: BRAND_ENTITY.website,
     logo: DEFAULT_OG_IMAGE,
-    description:
-      'Peer-to-peer EV charging sharing marketplace connecting electric vehicle drivers with private charger hosts across India.',
+    description: `${BRAND_ENTITY.businessModel} ${BRAND_ENTITY.customerFunctionality} ${BRAND_ENTITY.hostFunctionality} ${BRAND_ENTITY.paymentModel}`,
     areaServed: {
       '@type': 'Country',
-      name: 'India',
+      name: BRAND_ENTITY.market,
     },
   };
 }
@@ -30,9 +34,13 @@ export function buildWebsiteJsonLd() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: SITE_NAME,
-    url: `${SITE_BASE_URL}/`,
+    '@id': WEBSITE_JSONLD_ID,
+    name: BRAND_ENTITY.name,
+    url: BRAND_ENTITY.website,
     inLanguage: 'en-IN',
+    publisher: {
+      '@id': ORG_JSONLD_ID,
+    },
     potentialAction: {
       '@type': 'SearchAction',
       target: {
@@ -40,6 +48,25 @@ export function buildWebsiteJsonLd() {
         urlTemplate: `${SITE_BASE_URL}/chargers?search={search_term_string}`,
       },
       'query-input': 'required name=search_term_string',
+    },
+  };
+}
+
+export function buildWebPageJsonLd(params: {
+  name: string;
+  description: string;
+  path: string;
+  type?: 'WebPage' | 'AboutPage' | 'CollectionPage';
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': params.type ?? 'WebPage',
+    name: params.name,
+    description: params.description,
+    url: buildCanonicalUrl(params.path),
+    inLanguage: 'en-IN',
+    isPartOf: {
+      '@id': WEBSITE_JSONLD_ID,
     },
   };
 }

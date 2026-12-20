@@ -77,8 +77,23 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-xs text-slate-600">
               <li>
+                <Link to="/how-it-works" className="hover:text-emerald-700">
+                  How VoltShare Works
+                </Link>
+              </li>
+              <li>
                 <Link to="/guides" className="hover:text-emerald-700">
                   EV Charging Guides
+                </Link>
+              </li>
+              <li>
+                <Link to="/customer-guide" className="hover:text-emerald-700">
+                  Customer Guide
+                </Link>
+              </li>
+              <li>
+                <Link to="/host-guide" className="hover:text-emerald-700">
+                  Charger Host Guide
                 </Link>
               </li>
               <li>
@@ -89,6 +104,11 @@ export function Footer() {
               <li>
                 <Link to="/about" className="hover:text-emerald-700">
                   About VoltShare India
+                </Link>
+              </li>
+              <li>
+                <Link to="/support" className="hover:text-emerald-700">
+                  Contact &amp; Support
                 </Link>
               </li>
               <li>

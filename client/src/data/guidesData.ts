@@ -9,6 +9,12 @@ export interface GuideFaq {
   answer: string;
 }
 
+export interface GuideSource {
+  label: string;
+  url: string;
+  note: string;
+}
+
 export interface EditorialRoadmapItem {
   id: number;
   title: string;
@@ -29,445 +35,763 @@ export interface FullGuideArticle extends EditorialRoadmapItem {
   seoTitle: string;
   metaDescription: string;
   readTimeMinutes: number;
+  publishedAt: string;
+  lastReviewed: string;
+  reviewedBy: string;
   directAnswer: string;
+  factsVsEstimates: {
+    verifiedFacts: string[];
+    estimatesAndLimits: string[];
+  };
   sections: GuideSection[];
+  sources: GuideSource[];
   faqs: GuideFaq[];
   relatedLinks: { label: string; to: string }[];
 }
 
+export const LEGACY_GUIDE_SLUG_REDIRECTS: Record<string, string> = {
+  'complete-guide-to-ev-charging-in-india': 'private-ev-charger-sharing-india',
+  'how-ev-charger-sharing-works': 'how-ev-charging-marketplaces-work',
+  'type-2-vs-ccs2-ev-charging-india':
+    'ev-charging-connector-compatibility-guide',
+  'share-home-ev-charger-india': 'ev-charger-host-responsibilities-and-safety',
+  'ev-charging-apartment-residents-india':
+    'home-ev-charging-vs-public-ev-charging',
+  'ev-charging-electric-cars-and-scooters-india':
+    'ev-charging-for-electric-two-wheelers',
+  'ev-charging-safety-and-direct-payments':
+    'ev-charger-host-responsibilities-and-safety',
+  'ev-charging-infrastructure-haryana-delhi-ncr':
+    'private-ev-charger-sharing-india',
+};
+
 export const PUBLISHED_GUIDES: FullGuideArticle[] = [
   {
     id: 1,
-    slug: 'complete-guide-to-ev-charging-in-india',
-    title: 'Complete Guide to EV Charging in India',
-    seoTitle: 'Complete Guide to EV Charging in India (Connectors, Costs & Booking)',
+    slug: 'private-ev-charger-sharing-india',
+    title: 'Private EV Charger Sharing in India: Complete Guide',
+    seoTitle:
+      'Private EV Charger Sharing in India: Complete Guide | VoltShare India',
     metaDescription:
-      'Learn how EV charging works in India across 15A sockets, Type 2 AC, CCS2 DC, and CHAdeMO, typical pricing models, and how private charger sharing fills neighborhood gaps.',
+      'How private EV charger sharing works in India: supported 15A, Type 2 AC, CCS2 DC, and CHAdeMO plugs, privacy controls, booking flow, and direct INR payment rules.',
     searchIntent: 'Informational',
-    targetKeyword: 'EV charging stations in India',
+    targetKeyword: 'Private EV charger sharing in India',
     status: 'Published',
-    category: 'EV Basics',
+    category: 'Marketplace Fundamentals',
     summary:
-      'Understand Indian EV connector standards, AC vs DC charging speeds, residential socket usage, and how peer-to-peer booking complements public stations.',
-    readTimeMinutes: 6,
+      'Complete reference covering how residential and private chargers supplement public networks across India with clear connector, pricing, and privacy standards.',
+    readTimeMinutes: 7,
+    publishedAt: '2026-12-20',
+    lastReviewed: '2026-12-20',
+    reviewedBy: 'VoltShare India',
     directAnswer:
-      'EV charging in India relies primarily on 15A domestic sockets for electric two-wheelers, Type 2 AC wallboxes (3.3 kW–22 kW) for passenger EVs at homes and offices, and CCS2 DC fast chargers (25 kW+) on highways. Private charger sharing lets drivers book idle residential or commercial chargers by time slot with transparent INR rates.',
+      'Private EV charger sharing allows owners of idle residential, office, or commercial chargers in India to list their charging points on a marketplace like VoltShare India so nearby EV drivers can filter by connector, request scheduled time slots in IST (Asia/Kolkata), and settle charges directly in INR.',
+    factsVsEstimates: {
+      verifiedFacts: [
+        'VoltShare India connects EV drivers and private charger hosts through a unified account model.',
+        'The platform supports 15A Socket (IS 1293), Type 2 AC (IEC 62196-2), CCS2 DC (IEC 62196-3), and CHAdeMO.',
+        'Public search hides exact residential street addresses and precise host coordinates; exact address access is limited to confirmed bookings and the host.',
+        'Payment is handled directly between the customer and charger host in INR. VoltShare India does not collect or process payments.',
+      ],
+      estimatesAndLimits: [
+        'Charger density varies significantly by city and neighborhood because listings depend on verified hosts opting in.',
+        'Real-world charging speed depends on site electrical supply and vehicle onboard charger or Battery Management System limits, not solely the connector rating.',
+        'State DISCOM electricity rules and Resident Welfare Association (RWA) bye-laws vary across Indian states and properties.',
+      ],
+    },
     sections: [
       {
-        heading: 'AC vs DC EV Charging in India',
+        heading: 'Why Private Charger Sharing Matters in India',
         paragraphs: [
-          'AC charging supplies alternating current to your vehicle’s onboard charger, which converts it into DC power for the battery. Most electric scooters and entry-level home installations use a standard 15A three-pin socket (up to ~3.3 kW) or a Type 2 AC box (3.3 kW to 7.4 kW single-phase, or up to 22 kW three-phase).',
-          'DC fast charging bypasses the vehicle onboard converter and feeds controlled high-voltage DC directly into the battery pack—most commonly using CCS2 in India for passenger electric cars and commercial fleets.',
-        ],
-      },
-      {
-        heading: 'How Pricing Works in INR (Per Hour vs Per kWh)',
-        paragraphs: [
-          'Across Indian peer-to-peer and commercial charging points, hosts generally price either per hour (₹/hr) for predictable parking-plus-power slots, or per kilowatt-hour (₹/kWh) based on energy consumed.',
-          'On VoltShare India, hosts choose their pricing type when creating a listing, and customers always see the unit rate and estimated session total before requesting confirmation. Payment is settled directly between the customer and host.',
-        ],
-      },
-      {
-        heading: 'Why Private Charger Sharing Matters for India',
-        paragraphs: [
-          'Public fast chargers cluster around major highways and select urban malls, leaving apartment residents, suburban neighborhoods, and tier-2/tier-3 corridors underserved. Private charger sharing unlocks verified residential driveways and private commercial bays without waiting for massive new civil grid rollouts.',
+          'Many urban EV owners rely on highway DC fast corridors or public commercial stations that can be far from residential apartments, rented homes, or workplace pockets. At the same time, thousands of private wallboxes and weatherproof 15A sockets sit unused for large portions of the day.',
+          'Peer-to-peer EV charger sharing unlocks those existing electrical points through scheduled booking requests instead of waiting solely for large commercial plazas to expand.',
         ],
         bullets: [
-          'Search by city, state, or 6-digit Indian PIN code',
-          'Check connector compatibility and kW rating before traveling',
-          'Respect host availability windows in Asia/Kolkata (IST) time',
+          'Helps apartment dwellers and travelers who lack dedicated home parking access.',
+          'Supports two-wheelers, three-wheelers, and electric cars with one marketplace directory.',
+          'Lets hosts decide exact weekly hours and date exceptions before accepting requests.',
         ],
+      },
+      {
+        heading: 'Supported Connectors and Pricing Transparency',
+        paragraphs: [
+          'Every listing on VoltShare India records one standardized connector type (15A Socket, Type 2 AC, CCS2 DC, or CHAdeMO), rated power in kW, and either a per-hour or per-kWh tariff set by the host in Indian Rupees (₹).',
+          'For example, a driver booking a ₹20/kWh Type 2 AC charger with an estimated 15 kWh requirement sees an estimated ₹300 calculation computed server-side before submitting a request.',
+        ],
+      },
+      {
+        heading: 'Privacy and Trust Architecture',
+        paragraphs: [
+          'Because many private chargers sit at residences or gated compounds, public listings show only city, state, PIN code, optional locality, and approximate area coordinates. Full street addresses are withheld on anonymous and pending views and unlock only after the host confirms the booking.',
+          'Completed sessions unlock verified driver reviews so future customers can evaluate reliability from actual past bookings.',
+        ],
+      },
+    ],
+    sources: [
+      {
+        label: 'Ministry of Power — EV Charging Infrastructure Guidelines',
+        url: 'https://powermin.gov.in/',
+        note: 'Official Government of India policy portal for EV charging standards and regulatory updates.',
+      },
+      {
+        label: 'Central Electricity Authority (CEA)',
+        url: 'https://cea.nic.in/',
+        note: 'Technical electricity and grid safety authority in India.',
+      },
+      {
+        label: 'VoltShare India FAQ & Platform Rules',
+        url: 'https://voltshare.algorithyum.in/faq',
+        note: 'Canonical customer and host operational documentation.',
       },
     ],
     faqs: [
       {
-        question: 'Which EV charger type is most common for cars in India?',
+        question: 'Does VoltShare India require separate customer and host accounts?',
         answer:
-          'Type 2 AC is the primary standard for AC home and workplace car charging, while CCS2 is the dominant DC fast-charging standard for electric cars in India.',
+          'No. One registered account lets a user book chargers as a customer and activate host tools later through host onboarding.',
       },
       {
-        question: 'Can electric scooters use VoltShare India?',
+        question: 'Does VoltShare India collect charging payments online?',
         answer:
-          'Yes. Electric scooter and motorcycle riders can filter VoltShare specifically for 15A Socket chargers alongside compatible AC points.',
+          'No. Payment is handled directly between the customer and charger host. VoltShare India does not collect or process payments.',
       },
     ],
     relatedLinks: [
-      { label: 'Find EV Chargers Across India', to: '/chargers' },
-      { label: 'Type 2 vs CCS2 Comparison', to: '/guides/type-2-vs-ccs2-ev-charging-india' },
-      { label: 'Read VoltShare FAQs', to: '/faq' },
+      { label: 'How It Works', to: '/how-it-works' },
+      { label: 'Find Chargers', to: '/chargers' },
+      { label: 'How Marketplaces Work', to: '/guides/how-ev-charging-marketplaces-work' },
     ],
   },
   {
     id: 2,
-    slug: 'how-ev-charger-sharing-works',
-    title: 'How EV Charger Sharing Works',
-    seoTitle: 'How EV Charger Sharing Works — Driver & Host Walkthrough',
+    slug: 'how-ev-charging-marketplaces-work',
+    title: 'How EV Charging Marketplaces Work',
+    seoTitle: 'How EV Charging Marketplaces Work | VoltShare India',
     metaDescription:
-      'Step-by-step explanation of peer-to-peer EV charger sharing on VoltShare India: search, schedule selection, host approval, privacy protection, and direct payment.',
+      'Step-by-step explanation of how two-sided EV charging marketplaces manage discovery, IST availability windows, double-booking prevention, host approvals, and direct settlement.',
     searchIntent: 'Informational',
-    targetKeyword: 'EV charger sharing',
+    targetKeyword: 'How EV charging marketplaces work',
     status: 'Published',
-    category: 'Marketplace Guide',
+    category: 'Marketplace Fundamentals',
     summary:
-      'See how EV drivers and private charger owners coordinate conflict-free charging slots using one VoltShare account.',
-    readTimeMinutes: 5,
+      'How VoltShare India structures charger search, schedule enforcement, concurrency-safe bookings, notifications, and reviews.',
+    readTimeMinutes: 6,
+    publishedAt: '2026-12-20',
+    lastReviewed: '2026-12-20',
+    reviewedBy: 'VoltShare India',
     directAnswer:
-      'EV charger sharing connects EV drivers who need reliable charging access with private owners whose chargers sit idle during the day or night. Drivers request an open time slot online, hosts review and confirm the booking, exact address details unlock upon confirmation, and payment is handled directly between both parties.',
+      'An EV charging marketplace acts as a coordination layer between drivers and charger owners: hosts publish verified connector specs, INR rates, and schedules, while drivers filter locations, check open time slots, send booking requests, receive confirmation with exact access instructions, and review completed sessions.',
+    factsVsEstimates: {
+      verifiedFacts: [
+        'VoltShare India enforces Asia/Kolkata timestamps, weekly availability windows, and date-specific exceptions server-side.',
+        'Database transactions prevent overlapping PENDING or CONFIRMED bookings on the same charger.',
+        'Booking states follow strict transitions: PENDING to CONFIRMED/REJECTED/CANCELLED, and CONFIRMED to COMPLETED/CANCELLED.',
+      ],
+      estimatesAndLimits: [
+        'Request approval speed depends on the individual host responding to in-app notifications.',
+        'For PER_KWH chargers, total amount displayed at booking time is an estimate derived from the driver-supplied estimated kWh until physical delivery is measured directly by customer and host.',
+      ],
+    },
     sections: [
       {
-        heading: 'For EV Drivers: Search, Request, and Charge',
+        heading: '1. Discovery Without Exposing Private Addresses',
         paragraphs: [
-          'Start on the Find Chargers directory and filter by city, PIN code, connector standard (15A Socket, Type 2 AC, CCS2 DC, or CHAdeMO), kW output, and INR rate. Open a charger page to review its published weekly schedule, blocked dates, and verified driver reviews.',
-          'Once you submit a future IST booking window, VoltShare prevents overlapping reservations. While the request is PENDING, only general neighborhood information is shown—exact street address details unlock once the host confirms.',
+          'Drivers filter available listings by city, PIN code, connector standard, pricing type, power output, and price range. Public cards display general locality and area-level map placement so hosts keep residential privacy until a booking is approved.',
         ],
       },
       {
-        heading: 'For Charger Owners: Full Control Without a Separate Account',
+        heading: '2. Schedule Validation and Conflict Protection',
         paragraphs: [
-          'Every VoltShare account can both book chargers and activate host functionality after completing host onboarding. Hosts decide open weekdays, multiple daily time slots, blocked personal dates, pricing type, and which requests to confirm or decline.',
+          'When a driver selects a date and start/end window, the server confirms the request falls inside effective opening hours (checking date-specific exceptions before falling back to weekly rules) and checks for overlapping bookings.',
         ],
+        bullets: [
+          'Date-specific unavailable blocks override weekly recurring availability.',
+          'Hosts cannot book their own charger.',
+          'Pricing snapshot (unit price, pricing type, and total estimate) is stored at booking creation.',
+        ],
+      },
+      {
+        heading: '3. Confirmation, Charging, Direct Settlement, and Review',
+        paragraphs: [
+          'Hosts confirm or reject requests from their booking dashboard. Once confirmed, both parties coordinate site entry directly, settle payment directly between themselves without VoltShare handling funds, and mark the session completed so the customer can submit a verified 1–5 star review.',
+        ],
+      },
+    ],
+    sources: [
+      {
+        label: 'VoltShare India — How VoltShare Works',
+        url: 'https://voltshare.algorithyum.in/how-it-works',
+        note: 'Detailed breakdown of driver, host, and booking lifecycle workflows.',
+      },
+      {
+        label: 'VoltShare India — Customer Guide',
+        url: 'https://voltshare.algorithyum.in/customer-guide',
+        note: 'Driver guide covering filtering, estimation, and pre-booking checks.',
       },
     ],
     faqs: [
       {
-        question: 'Can one account both book chargers and host a charger?',
+        question: 'Can two drivers accidentally book the same slot at the same time?',
         answer:
-          'Yes. VoltShare India uses one unified user account so customers can become hosts anytime without creating a second login.',
+          'No. Booking creation runs inside database transactions that reject overlapping PENDING or CONFIRMED bookings for the same charger.',
       },
     ],
     relatedLinks: [
-      { label: 'Browse Available Chargers', to: '/chargers' },
-      { label: 'Become a Charger Host', to: '/host/onboarding' },
+      { label: 'Learn How It Works', to: '/how-it-works' },
+      { label: 'How to Book Private Charging', to: '/guides/how-to-find-and-book-private-ev-charging' },
+      { label: 'Browse Chargers', to: '/chargers' },
     ],
   },
   {
     id: 3,
-    slug: 'type-2-vs-ccs2-ev-charging-india',
-    title: 'Type 2 vs CCS2 EV Charging in India',
-    seoTitle: 'Type 2 vs CCS2 EV Charging in India — Differences & Speed',
+    slug: 'ev-charging-connector-compatibility-guide',
+    title: 'EV Charging Connector Compatibility Guide',
+    seoTitle:
+      'EV Charging Connector Compatibility Guide (15A, Type 2, CCS2, CHAdeMO) | VoltShare India',
     metaDescription:
-      'Compare Type 2 AC and CCS2 DC EV connectors in India: power output, charging duration, home feasibility, and how to pick the right charger on VoltShare India.',
-    searchIntent: 'Informational',
-    targetKeyword: 'Type 2 EV charger near me',
+      'Compare 15A Socket (IS 1293), Type 2 AC (IEC 62196-2), CCS2 DC (IEC 62196-3), and CHAdeMO connectors in India to match your electric car or two-wheeler before booking.',
+    searchIntent: 'Customer Intent',
+    targetKeyword: 'EV charging connector compatibility India',
     status: 'Published',
-    category: 'Connectors & Tech',
+    category: 'Connectors & Hardware',
     summary:
-      'Know when to book a Type 2 AC wallbox versus a CCS2 DC fast charger based on your EV model and stop duration.',
-    readTimeMinutes: 5,
+      'Technical reference comparing AC and DC connectors used across Indian EV cars and two-wheelers, including cable requirements and Type 2 vs CCS2 differences.',
+    readTimeMinutes: 7,
+    publishedAt: '2026-12-20',
+    lastReviewed: '2026-12-20',
+    reviewedBy: 'VoltShare India',
     directAnswer:
-      'Type 2 AC chargers deliver 3.3 kW–22 kW alternating current ideal for home, office, and overnight stays, whereas CCS2 DC chargers deliver high-power direct current (typically 25 kW+) for rapid intercity or urgent top-ups.',
+      'Indian private and public EV chargers primarily use four connector standards supported on VoltShare India: 15A 3-pin sockets (IS 1293, up to ~3.3 kW AC for two-wheelers and portable EVSE cables), Type 2 AC (IEC 62196-2, typically 3.3–22 kW AC for cars), CCS2 DC (IEC 62196-3, DC fast charging), and CHAdeMO (legacy DC fast charging).',
+    factsVsEstimates: {
+      verifiedFacts: [
+        'Type 2 AC (IEC 62196-2) has 7 pins for AC power delivery; the vehicle’s onboard charger converts AC to DC for the battery.',
+        'CCS2 DC (IEC 62196-3) combines the upper Type 2 control/communication section with two lower high-current DC pins to deliver DC directly to the battery.',
+        'IS 1293 15A/16A 3-pin sockets deliver single-phase 230V AC and require the vehicle’s original portable charger or adapter.',
+      ],
+      estimatesAndLimits: [
+        'Typical single-phase home Type 2 AC chargers run around 3.3 kW or 7.4 kW; three-phase units can reach 11 kW or 22 kW, limited by whatever maximum AC rate your car’s onboard charger accepts.',
+        'Private chargers listed as Type 2 AC may require you to bring your own Type 2 cable (untethered socket) or use a tethered cable — confirm in host notes.',
+      ],
+    },
     sections: [
       {
-        heading: 'Key Technical Differences',
+        heading: '15A Socket vs Type 2 AC vs CCS2 DC vs CHAdeMO',
         paragraphs: [
-          'A Type 2 plug has 7 pins carrying single-phase or three-phase AC power into the vehicle onboard charger. A CCS2 plug keeps the upper Type 2 geometry for communication and adds two thick DC pins underneath to deliver high current directly into the battery.',
+          'Matching the physical plug is the single most important check before requesting a booking. Choosing the wrong connector wastes travel time because adapters cannot safely bridge incompatible AC/DC communication protocols.',
         ],
         bullets: [
-          'Type 2 AC: Lower installation cost, gentle on battery health, common in homes and apartments.',
-          'CCS2 DC: Fast turnaround during highway travel or commercial shifts; requires three-phase high-capacity supply.',
+          '15A Socket (IS 1293): Best for electric scooters, motorcycles, and emergency overnight car top-ups using your portable charger.',
+          'Type 2 AC (IEC 62196-2): Widely used AC standard for modern Indian electric cars; ideal for 2–6 hour workplace, apartment, or residential visits.',
+          'CCS2 DC (IEC 62196-3): High-power DC fast charging standard on most modern four-wheelers in India when quick highway or commercial top-ups are needed.',
+          'CHAdeMO: Found on select legacy import EVs and compatible older DC units.',
         ],
       },
       {
-        heading: 'Choosing the Right Option Before Booking',
+        heading: 'Type 2 vs CCS2: Why the Upper Plug Looks Similar',
         paragraphs: [
-          'If your vehicle will stay parked for 2 to 6 hours near work or overnight in a residential area, a Type 2 AC host is usually practical and economical. If you are on a tight intercity itinerary, filter for CCS2 DC listings.',
+          'A car equipped with a CCS2 inlet has both the upper 7-pin Type 2 section and the two lower DC pins. That means a CCS2-equipped electric car can plug a Type 2 AC gun into its upper section for AC charging, OR use a full CCS2 DC gun at a DC charger.',
+          'However, a car or charger that only supports Type 2 AC (without the lower DC pins) cannot accept a CCS2 DC connector.',
         ],
+      },
+    ],
+    sources: [
+      {
+        label: 'Ministry of Power — EV Charging Standards Portal',
+        url: 'https://powermin.gov.in/',
+        note: 'Covers Indian public and semi-public connector policy frameworks including Type 2 AC and CCS2.',
+      },
+      {
+        label: 'VoltShare India Connector Matrix & FAQs',
+        url: 'https://voltshare.algorithyum.in/faq',
+        note: 'Lists all four platform connector filters and compatibility guidelines.',
       },
     ],
     faqs: [
       {
-        question: 'Does a Type 2 plug fit into a CCS2 car port?',
+        question: 'Can a Type 2 EV plug use a CCS2 DC charger?',
         answer:
-          'Yes, in India CCS2 vehicles accept a Type 2 AC plug in the upper section of the vehicle inlet for AC charging.',
+          'Only if the vehicle has a full CCS2 inlet (including the two lower DC pins). An AC-only vehicle inlet lacks the DC pins and cannot connect to a CCS2 DC plug.',
       },
     ],
     relatedLinks: [
-      { label: 'Filter Type 2 AC Chargers', to: '/chargers' },
-      { label: 'About VoltShare Connectors', to: '/about' },
+      { label: 'Understanding AC & DC Charging', to: '/guides/understanding-ac-and-dc-ev-charging' },
+      { label: 'Filter Chargers by Connector', to: '/chargers' },
+      { label: 'Read Customer Guide', to: '/customer-guide' },
     ],
   },
   {
     id: 4,
-    slug: 'share-home-ev-charger-india',
-    title: 'How to Share Your Home EV Charger Responsibly',
-    seoTitle: 'How to Share Your Home EV Charger in India — Host Guide',
+    slug: 'home-ev-charging-vs-public-ev-charging',
+    title: 'Home EV Charging vs Public EV Charging',
+    seoTitle:
+      'Home EV Charging vs Public EV Charging in India | VoltShare India',
     metaDescription:
-      'Learn how private EV charger owners in India can list a home wallbox or 15A socket on VoltShare India with custom IST schedules, manual booking approval, and address privacy.',
-    searchIntent: 'Host Intent',
-    targetKeyword: 'Share your home EV charger',
+      'Compare private/home EV charging and public charging stations in India across scheduling, AC vs DC speed, pricing transparency, access reliability, and parking.',
+    searchIntent: 'Commercial',
+    targetKeyword: 'Home EV charging vs public EV charging India',
     status: 'Published',
-    category: 'Host Success',
+    category: 'Charging Strategy',
     summary:
-      'Set up clear parking expectations, safe schedules, fair INR pricing, and privacy protection when sharing a residential EV point.',
-    readTimeMinutes: 5,
+      'Objective comparison helping Indian EV owners decide when to book scheduled private residential/workplace AC points versus highway/commercial public DC stations.',
+    readTimeMinutes: 6,
+    publishedAt: '2026-12-20',
+    lastReviewed: '2026-12-20',
+    reviewedBy: 'VoltShare India',
     directAnswer:
-      'To share your home EV charger on VoltShare India, complete host onboarding, publish clear connector and kW details, enable only the weekdays and hours you want guests, and confirm bookings manually—your exact street address stays hidden until a booking is confirmed.',
+      'Home and shared private chargers typically provide scheduled 15A or Type 2 AC top-ups in residential or office neighborhoods with predictable bay reservation, whereas public charging networks specialize in high-power CCS2 DC fast charging along highways and commercial plazas.',
+    factsVsEstimates: {
+      verifiedFacts: [
+        'Private VoltShare listings support advance time-slot reservations validated against weekly schedules and date-specific blocks.',
+        'Public DC networks prioritize high-throughput turnover rather than multi-hour neighborhood parking.',
+        'Host chargers set their own INR per-hour or per-kWh pricing transparently on every listing card.',
+      ],
+      estimatesAndLimits: [
+        'Private chargers are primarily AC (3.3 kW to 22 kW) because residential three-phase or single-phase connections rarely support high-power DC equipment.',
+        'Whether private charging costs less than a commercial DC station depends on each host’s published rate and local electricity costs.',
+      ],
+    },
     sections: [
       {
-        heading: '1. Publish Accurate Electrical & Parking Details',
+        heading: 'When Private Shared Charging Fits Best',
         paragraphs: [
-          'Clearly note whether your bay suits a two-wheeler, compact hatchback, or SUV, and confirm that your 15A socket or wallbox has proper earthing and an MCB/RCCB breaker.',
+          'If you live in a rented apartment without society charger permission, spend several hours parked near an office district, or need an overnight 15A/Type 2 refill while visiting family, reserving a private charger removes queue uncertainty.',
+        ],
+        bullets: [
+          'Pre-booked IST slot avoids arriving to find an occupied public bay.',
+          'Gentler AC charging aligns well with daily top-ups while parked.',
+          'Ideal for electric scooters and cars alike depending on the connector listed.',
         ],
       },
       {
-        heading: '2. Control Access With Schedules & Manual Approval',
+        heading: 'When Public DC Networks Fit Best',
         paragraphs: [
-          'Use VoltShare weekly scheduling to restrict bookings to daytime office hours or overnight windows when your own EV is away, and mark family travel or maintenance dates as unavailable.',
+          'During intercity expressway drives where you want to add range in 30–60 minutes and resume driving immediately, dedicated highway CCS2 DC stations remain the fastest tool.',
+          'Combining planned private neighborhood top-ups with public DC fast stops creates practical flexibility across India.',
         ],
+      },
+    ],
+    sources: [
+      {
+        label: 'Central Electricity Authority (CEA) — Grid & EV Context',
+        url: 'https://cea.nic.in/',
+        note: 'Official electricity planning context across residential and commercial supply categories.',
+      },
+      {
+        label: 'VoltShare India Marketplace Search',
+        url: 'https://voltshare.algorithyum.in/chargers',
+        note: 'Compare live private charger tariffs, power ratings, and locations across India.',
       },
     ],
     faqs: [
       {
-        question: 'Can VoltShare guarantee monthly income for my home charger?',
+        question: 'Do residential societies allow private chargers to be shared?',
         answer:
-          'No. Utilization depends on local EV density, pricing, and open hours. VoltShare provides the scheduling and discovery tools, and hosts retain full pricing and approval control.',
+          'Housing society and property rules vary across India. Hosts are responsible for confirming permission from their society or property owner before listing a charger.',
       },
     ],
     relatedLinks: [
-      { label: 'Start Host Onboarding', to: '/host/onboarding' },
-      { label: 'EV Charging Safety Guide', to: '/guides/ev-charging-safety-and-direct-payments' },
+      { label: 'Explore Chargers', to: '/chargers' },
+      { label: 'Customer Guide', to: '/customer-guide' },
+      { label: 'EV Charging Marketplaces', to: '/guides/how-ev-charging-marketplaces-work' },
     ],
   },
   {
     id: 5,
-    slug: 'ev-charging-apartment-residents-india',
-    title: 'EV Charging Solutions for Apartment Residents & RWAs in India',
-    seoTitle: 'EV Charging for Apartment Residents & Societies in India',
+    slug: 'ev-charger-host-responsibilities-and-safety',
+    title: 'EV Charger Host Responsibilities and Safety',
+    seoTitle:
+      'EV Charger Host Responsibilities and Safety Guidelines | VoltShare India',
     metaDescription:
-      'Practical options for Indian apartment and housing society residents without dedicated parking chargers, including scheduled peer-to-peer charging nearby.',
-    searchIntent: 'Informational',
-    targetKeyword: 'EV charging in apartments',
+      'Essential electrical safety, proper earthing, society permission, clear listing accuracy, schedule control, and direct payment expectations for VoltShare India hosts.',
+    searchIntent: 'Host Intent',
+    targetKeyword: 'EV charger host responsibilities and safety India',
     status: 'Published',
-    category: 'Residential EV',
+    category: 'Host Operations & Safety',
     summary:
-      'How flat dwellers and housing society residents handle EV charging while society infrastructure catches up.',
-    readTimeMinutes: 5,
+      'Practical guide for private EV charger owners in India covering site readiness, electrical earthing, accurate pricing, availability exceptions, and customer handoffs.',
+    readTimeMinutes: 7,
+    publishedAt: '2026-12-20',
+    lastReviewed: '2026-12-20',
+    reviewedBy: 'VoltShare India',
     directAnswer:
-      'Apartment residents without individual basement meter connections can combine scheduled charging at nearby private hosts in the same PIN code with RWA-approved shared bays, reducing dependence on distant highway DC stations.',
+      'Private EV charger hosts are responsible for listing accurate connector and power specifications, maintaining safe earthed electrical hardware, holding any required property or society approvals, honoring confirmed booking slots, and coordinating access and direct INR payment cleanly with confirmed drivers.',
+    factsVsEstimates: {
+      verifiedFacts: [
+        'VoltShare India enables hosts to configure weekly schedules, block specific dates, pause listing availability, and approve or decline requests.',
+        'Exact host street addresses and precise coordinates remain hidden from public pages and unlock only after booking confirmation.',
+        'Hosts must never book their own chargers, and VoltShare does not collect commissions or handle payment disputes.',
+      ],
+      estimatesAndLimits: [
+        'Electrical safety readiness (MCB/RCCB protection, dedicated cabling, moisture protection, and earthing) should be inspected by a licensed electrician — VoltShare cannot physically audit private premises.',
+        'Monsoon exposure and covered parking access should be disclosed clearly in charger descriptions.',
+      ],
+    },
     sections: [
       {
-        heading: 'Why Apartment Charging Takes Planning',
+        heading: 'Electrical & Physical Bay Readiness',
         paragraphs: [
-          'In many Indian RWAs and multi-storey societies, sanctioned load limits, visitor-bay rules, and meter billing approvals delay personal charger installation. Scheduled neighborhood sharing gives residents predictable weekly top-ups nearby.',
+          'Continuous EV charging draws sustained current for hours, unlike brief household appliances. Before hosting external vehicles, ensure the socket or wallbox runs on properly rated wiring with residual current protection (RCCB/RCBO) and reliable earthing.',
+        ],
+        bullets: [
+          'Verify 15A/16A sockets are industrial-grade or heavy-duty weather-protected if outdoors.',
+          'Check that parking bay dimensions safely accommodate the vehicle classes you accept.',
+          'State clearly whether a Type 2 charger is tethered or requires the driver’s cable.',
         ],
       },
       {
-        heading: 'Shared Society Parking Bays on VoltShare',
+        heading: 'Honest Schedules, Access Notes, and Direct Settlement',
         paragraphs: [
-          'Authorized owners of designated parking bays or commercial society shops can also list shared slots with clear hours so fellow neighbors or local drivers can reserve time without unscheduled cord conflicts.',
+          'Use VoltShare’s date-exception tools whenever traveling, expecting power maintenance, or needing the bay yourself. Keep host notes concise on gate security or intercom instructions so confirmed drivers arrive smoothly.',
+          'Confirm payment method (such as UPI or cash directly between host and driver) clearly upfront, as VoltShare India does not process payments.',
         ],
+      },
+    ],
+    sources: [
+      {
+        label: 'Central Electricity Authority (CEA) — Electrical Safety Standards',
+        url: 'https://cea.nic.in/',
+        note: 'Indian electricity safety regulations and earthing requirements.',
+      },
+      {
+        label: 'VoltShare India Host Guide',
+        url: 'https://voltshare.algorithyum.in/host-guide',
+        note: 'Host onboarding workflow, schedule management, and listing guidelines.',
       },
     ],
     faqs: [
       {
-        question: 'How do I check if hosts exist near my apartment PIN code?',
+        question: 'Can a host pause a listing anytime without deleting past bookings?',
         answer:
-          'Open the Find Chargers page and enter your 6-digit PIN code to view active hosts in your immediate area.',
+          'Yes. Hosts can toggle listing availability or add unavailable dates while preserving past booking records and historical reviews.',
       },
     ],
     relatedLinks: [
-      { label: 'Search by PIN Code', to: '/chargers' },
-      { label: 'Explore Gurgaon EV Charging', to: '/ev-charging/gurgaon' },
+      { label: 'Read Host Guide', to: '/host-guide' },
+      { label: 'Become a Host', to: '/host/onboarding' },
+      { label: 'Host FAQ', to: '/faq' },
     ],
   },
   {
     id: 6,
-    slug: 'ev-charging-electric-cars-and-scooters-india',
-    title: 'EV Charging Guide for Electric Cars and Scooters in India',
-    seoTitle: 'EV Charging for Electric Cars & Scooters in India',
+    slug: 'how-to-find-and-book-private-ev-charging',
+    title: 'How to Find and Book Private EV Charging',
+    seoTitle:
+      'How to Find and Book Private EV Charging in India | VoltShare India',
     metaDescription:
-      'Understand connector choices, charging power, and booking tips for Indian electric scooters (2W) and electric cars (4W) using VoltShare India.',
+      'Learn how to search chargers by city or PIN code, filter connectors, read weekly schedules, interpret INR price estimates, and confirm a private booking on VoltShare India.',
     searchIntent: 'Customer Intent',
-    targetKeyword: 'EV charging for electric cars',
+    targetKeyword: 'How to book private EV charger online India',
     status: 'Published',
-    category: 'Vehicle Guides',
+    category: 'Customer Playbook',
     summary:
-      'Match your 2-wheeler portable charger or 4-wheeler EV inlet with the right charger listing.',
-    readTimeMinutes: 4,
+      'Step-by-step driver checklist from location search and connector checks to booking confirmation and post-session review.',
+    readTimeMinutes: 6,
+    publishedAt: '2026-12-20',
+    lastReviewed: '2026-12-20',
+    reviewedBy: 'VoltShare India',
     directAnswer:
-      'Electric scooters in India typically carry a portable 15A three-pin charger (up to 3.3 kW), whereas electric cars use Type 2 AC for slow/medium charging and CCS2 DC or CHAdeMO for fast charging.',
+      'To book a private charger on VoltShare India, search by city, locality, or PIN code on the Chargers page, filter by your vehicle’s connector type, open the listing to inspect effective IST availability and INR pricing, choose a date and start/end time, review the server-calculated estimate, and submit your request for host confirmation.',
+    factsVsEstimates: {
+      verifiedFacts: [
+        'All prices are displayed in INR (₹) using either PER_HOUR or PER_KWH pricing.',
+        'Booking totals are always calculated on the server from the charger’s stored unit price before submission.',
+        'Exact street address unlocks for the customer once the booking status becomes CONFIRMED.',
+      ],
+      estimatesAndLimits: [
+        'For PER_KWH chargers, you provide an estimated kWh value; actual metered energy consumed on site should be verified directly with the host during payment.',
+        'Submitted requests start as PENDING until the host confirms; plan buffer time before departing.',
+      ],
+    },
     sections: [
       {
-        heading: 'Two-Wheelers & Three-Wheelers',
+        heading: 'Pre-Booking Checklist for Drivers',
         paragraphs: [
-          'Always filter for 15A Socket when booking with a portable scooter brick, and verify with the host note if you need sheltered rain cover during monsoon months.',
+          'Take sixty seconds to confirm technical and logistical fit before sending a booking request so there are zero surprises on arrival.',
+        ],
+        bullets: [
+          'Confirm connector match (15A Socket, Type 2 AC, CCS2 DC, or CHAdeMO).',
+          'Check rated kW output and calculate realistic parking time needed.',
+          'Read host notes for cable expectations, gate timing, or two-wheeler vs car bay size.',
+          'Review cancellation rules and keep a clear buffer before your scheduled IST start time.',
         ],
       },
       {
-        heading: 'Electric Cars (Hatchbacks, SUVs & Fleet)',
+        heading: 'What Happens After Confirmation',
         paragraphs: [
-          'Check your car’s maximum onboard AC acceptance rate (often 3.3 kW or 7.2 kW) before booking a higher-kW Type 2 AC box on a per-hour tariff so your session budget matches actual vehicle intake.',
+          'You receive an in-app notification once the host confirms. Your Booking Details page then displays the charger’s full street address, alongside the payment disclaimer confirming direct customer-host settlement.',
         ],
+      },
+    ],
+    sources: [
+      {
+        label: 'VoltShare India — Public Charger Search',
+        url: 'https://voltshare.algorithyum.in/chargers',
+        note: 'Filter chargers by city, PIN code, connector, power kW, and price.',
+      },
+      {
+        label: 'VoltShare India — Customer Guide',
+        url: 'https://voltshare.algorithyum.in/customer-guide',
+        note: 'Official customer walkthrough and booking checklist.',
       },
     ],
     faqs: [
       {
-        question: 'Are both per-hour and per-kWh listings available?',
+        question: 'When can I see the exact charger address?',
         answer:
-          'Yes. Hosts select either PER_HOUR or PER_KWH pricing, and VoltShare clearly labels estimated per-kWh amounts before booking.',
+          'Public charger views show city, state, PIN code, and general area only. The exact street address becomes visible in your booking details once the host confirms the request.',
       },
     ],
     relatedLinks: [
-      { label: 'Browse All Chargers', to: '/chargers' },
-      { label: 'Complete EV Guide', to: '/guides/complete-guide-to-ev-charging-in-india' },
+      { label: 'Find Chargers Now', to: '/chargers' },
+      { label: 'Customer Guide', to: '/customer-guide' },
+      { label: 'Create Account', to: '/register' },
     ],
   },
   {
     id: 7,
-    slug: 'ev-charging-safety-and-direct-payments',
-    title: 'EV Charging Safety & Direct Payment Guidelines',
-    seoTitle: 'EV Charging Safety & Direct Customer-Host Payment Guide',
+    slug: 'ev-charging-for-electric-two-wheelers',
+    title: 'EV Charging for Electric Two-Wheelers',
+    seoTitle:
+      'EV Charging for Electric Two-Wheelers & Scooters in India | VoltShare India',
     metaDescription:
-      'Essential electrical safety, booking etiquette, address privacy, and transparent direct customer-host payment guidelines on VoltShare India.',
+      'Practical guide to charging electric scooters and motorcycles in India using 15A sockets, portable chargers, voltage/earthing checks, and private shared bays.',
     searchIntent: 'Informational',
-    targetKeyword: 'Book a private EV charging station',
+    targetKeyword: 'EV charging for electric scooters India',
     status: 'Published',
-    category: 'Trust & Safety',
+    category: 'Two-Wheelers & Light EVs',
     summary:
-      'Best practices for safe electrical connections, timely check-ins, and transparent direct INR settlement.',
-    readTimeMinutes: 4,
+      'How electric scooter and motorcycle riders can safely use shared 15A residential sockets and portable chargers across Indian cities.',
+    readTimeMinutes: 5,
+    publishedAt: '2026-12-20',
+    lastReviewed: '2026-12-20',
+    reviewedBy: 'VoltShare India',
     directAnswer:
-      'Safe private charging starts with properly earthed sockets/wallboxes, respecting scheduled IST start and end times, protecting private host addresses until confirmation, and settling INR amounts directly between driver and host.',
+      'Most electric scooters and motorcycles in India charge through a portable AC adapter plugged into a standard 15A (IS 1293) domestic 230V AC socket — unless a proprietary fast-charge connector is required — making shared 15A host chargers on VoltShare India a practical neighborhood charging option.',
+    factsVsEstimates: {
+      verifiedFacts: [
+        'VoltShare India lets users explicitly filter listings by the SOCKET_15A (15A Socket) connector category.',
+        'Drivers must bring their OEM-approved portable charger compatible with the 3-pin 15A socket unless the host note mentions an included unit.',
+      ],
+      estimatesAndLimits: [
+        'Charging time varies widely by battery capacity (typically 2–4 kWh for urban scooters) and OEM charger wattage (often 500W to 1.5 kW).',
+        'High-power CCS2 DC and most Type 2 AC car guns do not fit electric scooters without manufacturer-approved adapters.',
+      ],
+    },
     sections: [
       {
-        heading: 'Electrical & Parking Safety Checks',
+        heading: 'Why 15A Socket Sharing Works Well for Two-Wheelers',
         paragraphs: [
-          'Hosts should inspect sockets, cables, and weatherproofing regularly and pause listings whenever maintenance is required. Drivers should never force damaged plugs or use unapproved extension cords across wet surfaces.',
+          'Unlike electric cars that benefit from dedicated 7.4 kW wallboxes or DC fast corridors, two-wheelers draw modest power well suited to standard protected 15A sockets found in porches, driveways, and small shops.',
+        ],
+        bullets: [
+          'Filter VoltShare chargers by “15A Socket” and your city or PIN code.',
+          'Check for covered weather protection if charging during monsoon or harsh afternoon heat.',
+          'Never bypass the 3-pin earth pin or plug high-draw adapters into loose multi-plug extension strips.',
         ],
       },
       {
-        heading: 'Direct Customer-Host Settlement Model',
+        heading: 'Planning Per-Hour vs Per-kWh Two-Wheeler Sessions',
         paragraphs: [
-          'Payment is handled directly between the customer and charger host. VoltShare India does not collect or process payments. Keep booking status updates accurate inside VoltShare so reviews and history remain reliable.',
+          'Because a typical scooter draws less energy per hour than a car, check both the INR unit rate and parking window length carefully so the total fits your range needs cleanly.',
         ],
+      },
+    ],
+    sources: [
+      {
+        label: 'Ministry of Power — EV Charging Infrastructure Policy',
+        url: 'https://powermin.gov.in/',
+        note: 'Policy framework covering light EV and domestic/public charging infrastructure.',
+      },
+      {
+        label: 'VoltShare India — 15A Socket Search Filter',
+        url: 'https://voltshare.algorithyum.in/chargers?connectorType=SOCKET_15A',
+        note: 'Live directory view filtered for 15A socket listings.',
       },
     ],
     faqs: [
       {
-        question: 'Why does VoltShare keep exact addresses hidden until CONFIRMED?',
+        question: 'Can I plug my electric scooter into a Type 2 car charger?',
         answer:
-          'Protecting residential hosts against unconfirmed visits prevents address scraping while still giving drivers area, PIN code, and connector transparency before booking.',
+          'Only if your scooter manufacturer supplies an officially rated Type 2 to 15A/socket or native Type 2 interface. For most Indian electric scooters, select a 15A Socket listing.',
       },
     ],
     relatedLinks: [
-      { label: 'About VoltShare Privacy & Payments', to: '/about' },
-      { label: 'Read Full FAQs', to: '/faq' },
+      { label: 'Find 15A Chargers', to: '/chargers?connectorType=SOCKET_15A' },
+      { label: 'Connector Compatibility Guide', to: '/guides/ev-charging-connector-compatibility-guide' },
+      { label: 'Customer Guide', to: '/customer-guide' },
     ],
   },
   {
     id: 8,
-    slug: 'ev-charging-infrastructure-haryana-delhi-ncr',
-    title: 'EV Charging Landscape Across Haryana & Delhi NCR',
-    seoTitle: 'EV Charging Infrastructure in Haryana & Delhi NCR',
+    slug: 'understanding-ac-and-dc-ev-charging',
+    title: 'Understanding AC and DC EV Charging',
+    seoTitle:
+      'Understanding AC and DC EV Charging Speed & Power in India | VoltShare India',
     metaDescription:
-      'Overview of EV charging needs across Haryana, Gurugram, Panipat, and Delhi NCR, and how private charger sharing supports commuters and highway travelers.',
-    searchIntent: 'Local India',
-    targetKeyword: 'EV charging in Haryana and Delhi NCR',
+      'Clear explanation of AC vs DC EV charging, onboard charger limits, kW power vs kWh energy, charging taper above 80%, and how VoltShare India listings categorize power.',
+    searchIntent: 'Informational',
+    targetKeyword: 'AC vs DC EV charging explained India',
     status: 'Published',
-    category: 'Regional India',
+    category: 'Technical Foundations',
     summary:
-      'Understand regional commuter and highway EV patterns connecting Delhi NCR, Gurgaon, Panipat, and Chandigarh.',
-    readTimeMinutes: 5,
+      'Demystifies AC vs DC power conversion, kW vs kWh math, real-world charging speed bottlenecks, and battery taper behavior.',
+    readTimeMinutes: 6,
+    publishedAt: '2026-12-20',
+    lastReviewed: '2026-12-20',
+    reviewedBy: 'VoltShare India',
     directAnswer:
-      'Across Delhi NCR and Haryana (including Gurugram, Panipat, and NH-44 corridors toward Chandigarh), high urban EV adoption alongside residential parking constraints makes pre-booked private AC and 15A chargers a practical complement to highway CCS2 stations.',
+      'AC charging supplies alternating current (via 15A or Type 2 connectors) to your EV’s onboard charger, which converts it to DC to charge the battery, whereas DC fast charging (via CCS2 or CHAdeMO) performs AC-to-DC conversion outside the vehicle and feeds direct current straight into the battery pack for significantly faster sessions.',
+    factsVsEstimates: {
+      verifiedFacts: [
+        'Power (kW) measures the rate of energy transfer; Energy (kWh) measures the total electricity stored in the battery.',
+        'AC charging speed is capped at the lowest link in the chain: electrical supply, EVSE rating, cable rating, or the car’s onboard charger.',
+      ],
+      estimatesAndLimits: [
+        'DC charging power tapers down automatically — commonly above ~80% state of charge — as the Battery Management System protects cell temperature and longevity.',
+        'Rough energy added over a steady AC session is charger kW multiplied by hours minus conversion losses (usually small single-digit percentages).',
+      ],
+    },
     sections: [
       {
-        heading: 'Key Regional Corridors',
+        heading: 'AC Charging (15A Socket & Type 2 AC)',
         paragraphs: [
-          'Daily inter-city commutes between Delhi, Gurugram, Faridabad, Noida, and Panipat create steady demand for workplace and neighborhood charging. Scheduled private listings let hosts monetize daytime parking bays while commuters work.',
+          'In AC charging, the wall unit primarily manages safety handshakes and current limits while your car’s internal onboard charger determines how fast AC becomes DC. Even if a host lists a 22 kW three-phase Type 2 unit, a car with a 7.2 kW single-phase onboard charger will only draw up to ~7.2 kW.',
         ],
+      },
+      {
+        heading: 'DC Fast Charging (CCS2 & CHAdeMO)',
+        paragraphs: [
+          'DC stations house large rectifiers outside the car, enabling higher power delivery straight to the high-voltage battery under active CAN/PLC communication with the car’s BMS.',
+        ],
+        bullets: [
+          'Choose AC when parked for 2+ hours at homes, offices, or markets.',
+          'Choose DC when minimizing stop duration on long drives.',
+          'Keep battery taper above ~80% in mind so you do not overbook high per-hour DC slots unnecessarily.',
+        ],
+      },
+    ],
+    sources: [
+      {
+        label: 'Central Electricity Authority (CEA)',
+        url: 'https://cea.nic.in/',
+        note: 'Technical power system standards in India.',
+      },
+      {
+        label: 'VoltShare India — Connector Guide',
+        url: 'https://voltshare.algorithyum.in/guides/ev-charging-connector-compatibility-guide',
+        note: 'Platform connector comparison across AC and DC plugs.',
       },
     ],
     faqs: [
       {
-        question: 'Which regional EV charging pages are active on VoltShare?',
+        question: 'Why did my 7.4 kW car only draw 3.3 kW at a 22 kW AC charger?',
         answer:
-          'Explore live filtered pages for Haryana, Panipat, Gurugram, Delhi, Chandigarh, and Bengaluru.',
+          'Single-phase onboard chargers draw from only one phase of a three-phase 22 kW wallbox, capping power to roughly one-third of the three-phase rating or the car’s own limit.',
       },
     ],
     relatedLinks: [
-      { label: 'Haryana EV Charging', to: '/ev-charging/haryana' },
-      { label: 'Gurgaon EV Charging', to: '/ev-charging/gurgaon' },
-      { label: 'Delhi EV Charging', to: '/ev-charging/delhi' },
+      { label: 'Connector Compatibility', to: '/guides/ev-charging-connector-compatibility-guide' },
+      { label: 'Find Chargers', to: '/chargers' },
+      { label: 'FAQ', to: '/faq' },
     ],
   },
 ];
 
 export const EDITORIAL_ROADMAP_20: EditorialRoadmapItem[] = [
-  ...PUBLISHED_GUIDES,
+  ...PUBLISHED_GUIDES.map(
+    ({
+      id,
+      title,
+      slug,
+      searchIntent,
+      targetKeyword,
+      status,
+      category,
+      summary,
+    }) => ({
+      id,
+      title,
+      slug,
+      searchIntent,
+      targetKeyword,
+      status,
+      category,
+      summary,
+    })
+  ),
   {
     id: 9,
-    slug: 'ev-charging-for-electric-scooters-india',
-    title: 'EV Charging Guide for Electric Scooters & Two-Wheelers',
-    searchIntent: 'Customer Intent',
-    targetKeyword: 'EV charging point near me',
+    slug: 'ev-charging-in-bengaluru-guide',
+    title: 'EV Charging Guide for Bengaluru Neighbourhoods & Tech Corridors',
+    searchIntent: 'Local India',
+    targetKeyword: 'EV charging station near me Bengaluru',
     status: 'Scheduled',
-    category: '2W EV Guides',
-    summary: '15A socket safety, charging times, and portable brick tips for Indian 2W riders.',
+    category: 'City Guides',
+    summary: 'Neighborhood charging clusters, Type 2 AC demand, and residential hosting.',
   },
   {
     id: 10,
-    slug: 'understanding-ev-charging-costs-in-india',
-    title: 'Understanding EV Charging Costs in India (Home vs Commercial)',
+    slug: 'ev-charging-in-delhi-ncr-gurgaon-noida',
+    title: 'EV Charging Guide for Delhi NCR, Gurgaon & Noida',
+    searchIntent: 'Local India',
+    targetKeyword: 'Private EV charging Delhi NCR Gurgaon',
+    status: 'Scheduled',
+    category: 'City Guides',
+    summary: 'Commuter corridor patterns across Delhi, Gurgaon, Noida, and Sonipat.',
+  },
+  {
+    id: 11,
+    slug: 'ev-charging-in-mumbai-pune-expressway',
+    title: 'EV Charging Guide for Mumbai, Thane & Pune Commuters',
+    searchIntent: 'Local India',
+    targetKeyword: 'EV charger booking Mumbai Pune',
+    status: 'Scheduled',
+    category: 'City Guides',
+    summary: 'Apartment charging shortages and weekend expressway planning.',
+  },
+  {
+    id: 12,
+    slug: 'ev-charging-in-hyderabad-chennai',
+    title: 'Private EV Charging Overview for Hyderabad & Chennai',
+    searchIntent: 'Local India',
+    targetKeyword: 'EV charging point near me Hyderabad Chennai',
+    status: 'Scheduled',
+    category: 'City Guides',
+    summary: 'AC workplace backups and gated community hosting considerations.',
+  },
+  {
+    id: 13,
+    slug: 'per-hour-vs-per-kwh-ev-charger-pricing-india',
+    title: 'Per-Hour vs Per-kWh EV Charging Pricing: Which Is Better?',
     searchIntent: 'Commercial',
     targetKeyword: 'EV charging cost per kWh India',
     status: 'Scheduled',
     category: 'Pricing & Economics',
-    summary: 'Break down state electricity slabs, per-hour vs per-kWh pricing, and session math.',
-  },
-  {
-    id: 11,
-    slug: 'how-to-choose-an-ev-charger',
-    title: 'How to Choose the Right Home EV Charger to Buy & Share',
-    searchIntent: 'Commercial',
-    targetKeyword: 'best home EV charger India',
-    status: 'Scheduled',
-    category: 'Hardware Guide',
-    summary: 'Compare 3.3 kW sockets vs 7.4 kW Type 2 wallboxes for Indian residential loads.',
-  },
-  {
-    id: 12,
-    slug: 'private-vs-public-ev-charging-india',
-    title: 'Private vs Public EV Charging Stations in India',
-    searchIntent: 'Commercial',
-    targetKeyword: 'Private EV charging stations',
-    status: 'Scheduled',
-    category: 'Comparisons',
-    summary: 'Queue reliability, overnight AC economics, and scheduling vs public fast hubs.',
-  },
-  {
-    id: 13,
-    slug: 'how-ev-charger-booking-works',
-    title: 'How EV Charger Booking & IST Slot Locking Works',
-    searchIntent: 'Customer Intent',
-    targetKeyword: 'EV charger booking',
-    status: 'Scheduled',
-    category: 'Marketplace Guide',
-    summary: 'Walkthrough of IST time windows, host exceptions, confirmations, and reviews.',
+    summary: 'Compare hourly parking-plus-power billing against energy-based estimates.',
   },
   {
     id: 14,
-    slug: 'guide-to-ev-charging-connectors-india',
-    title: 'Visual Guide to EV Charging Connectors Used in India',
-    searchIntent: 'Informational',
-    targetKeyword: 'EV charging connectors India',
+    slug: 'how-to-install-type-2-wallbox-at-home-india',
+    title: 'Installing a 7.4 kW Type 2 AC Home Wallbox in India: Checklist',
+    searchIntent: 'Host Intent',
+    targetKeyword: 'Share your home EV charger',
     status: 'Scheduled',
-    category: 'Connectors & Tech',
-    summary: 'Identify 15A, Type 2 AC, CCS2 DC, and CHAdeMO plugs before booking.',
+    category: 'Host Setup',
+    summary: 'Sanctioned load checks, earthing, MCB protection, and cable placement.',
   },
   {
     id: 15,
-    slug: 'ev-charging-infrastructure-panipat-nh44',
-    title: 'Planning EV Trips Around Panipat & NH-44 Highway',
-    searchIntent: 'Local India',
-    targetKeyword: 'EV charging in Panipat',
+    slug: 'ev-charging-for-indian-electric-cars-nexon-tiago-mg-byd',
+    title: 'EV Charging Speed Guide for Popular Indian Electric Cars',
+    searchIntent: 'Customer Intent',
+    targetKeyword: 'EV charging for electric cars India',
     status: 'Scheduled',
-    category: 'Regional India',
-    summary: 'Backup neighborhood AC and highway top-up planning on Delhi–Chandigarh routes.',
+    category: 'Vehicle Compatibility',
+    summary: 'How AC onboard charger limits differ across Indian EV hatchbacks and SUVs.',
   },
   {
     id: 16,
-    slug: 'can-you-earn-money-sharing-ev-charger',
+    slug: 'can-you-offset-ev-charger-costs-by-sharing',
     title: 'Can You Offset EV Charger Costs by Sharing Idle Hours?',
     searchIntent: 'Host Intent',
     targetKeyword: 'Earn money by sharing EV chargers',

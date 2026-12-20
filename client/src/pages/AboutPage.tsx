@@ -5,24 +5,22 @@ import { SeoHead } from '../components/seo/SeoHead';
 import { Badge } from '../components/ui/Badge';
 import { buttonVariants } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { BRAND_ENTITY } from '../data/brandEntity';
 import {
   buildBreadcrumbJsonLd,
-  buildCanonicalUrl,
   buildOrganizationJsonLd,
+  buildWebPageJsonLd,
 } from '../utils/seo';
 
 export function AboutPage() {
   const jsonLd = [
     buildOrganizationJsonLd(),
-    {
-      '@context': 'https://schema.org',
-      '@type': 'AboutPage',
+    buildWebPageJsonLd({
+      type: 'AboutPage',
       name: 'About VoltShare India',
-      url: buildCanonicalUrl('/about'),
-      inLanguage: 'en-IN',
-      description:
-        'Overview of VoltShare India, a peer-to-peer EV charging sharing marketplace connecting EV drivers with private charger hosts across India.',
-    },
+      description: `${BRAND_ENTITY.businessModel} ${BRAND_ENTITY.customerFunctionality} ${BRAND_ENTITY.hostFunctionality} ${BRAND_ENTITY.paymentModel}`,
+      path: '/about',
+    }),
     buildBreadcrumbJsonLd([
       { name: 'Home', path: '/' },
       { name: 'About VoltShare India', path: '/about' },
@@ -32,8 +30,8 @@ export function AboutPage() {
   return (
     <PageContainer className="space-y-8 py-8">
       <SeoHead
-        title="About VoltShare India — Peer-to-Peer EV Charger Sharing"
-        description="Learn what VoltShare India is, how private EV charger sharing works across 15A, Type 2 AC, CCS2 DC, and CHAdeMO points, our privacy rules, and direct INR payment model."
+        title="About VoltShare India — Two-Sided EV Charging Marketplace"
+        description={`${BRAND_ENTITY.name} is an ${BRAND_ENTITY.category} for ${BRAND_ENTITY.market}. ${BRAND_ENTITY.businessModel} ${BRAND_ENTITY.paymentModel}`}
         canonicalPath="/about"
         jsonLd={jsonLd}
       />
@@ -47,46 +45,91 @@ export function AboutPage() {
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10">
         <div className="max-w-3xl space-y-4">
-          <Badge variant="success">GEO &amp; Platform Overview</Badge>
+          <Badge variant="success">Brand Entity &amp; Overview</Badge>
           <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-            About VoltShare India
+            About {BRAND_ENTITY.name}
           </h1>
           <p className="text-base leading-relaxed text-slate-600">
-            <strong>VoltShare India</strong> (
+            <strong>{BRAND_ENTITY.name}</strong> (
             <span className="font-mono text-sm">voltshare.algorithyum.in</span>)
-            is a web-based peer-to-peer EV charging sharing marketplace built
-            specifically for India. It connects electric two-wheeler,
-            three-wheeler, and four-wheeler EV drivers with private charger
-            owners who want to share unused charging capacity.
+            is a two-sided <strong>{BRAND_ENTITY.category}</strong> for{' '}
+            <strong>{BRAND_ENTITY.market}</strong>.{' '}
+            {BRAND_ENTITY.businessModel} Drivers discover available private
+            chargers and request scheduled bookings, while hosts list and manage
+            compatible private EV chargers.
           </p>
         </div>
       </section>
 
+      {/* Canonical Entity Fact Sheet */}
+      <Card className="space-y-4">
+        <h2 className="text-lg font-semibold text-slate-900">
+          Verified Platform Fact Sheet
+        </h2>
+        <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-lg bg-slate-50 p-3.5">
+            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              Brand &amp; Category
+            </dt>
+            <dd className="mt-1 font-medium text-slate-900">
+              {BRAND_ENTITY.name} — {BRAND_ENTITY.category}
+            </dd>
+          </div>
+          <div className="rounded-lg bg-slate-50 p-3.5">
+            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              Market &amp; Currency
+            </dt>
+            <dd className="mt-1 font-medium text-slate-900">
+              {BRAND_ENTITY.market} • {BRAND_ENTITY.currency} •{' '}
+              {BRAND_ENTITY.timezone}
+            </dd>
+          </div>
+          <div className="rounded-lg bg-slate-50 p-3.5">
+            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              Account Model
+            </dt>
+            <dd className="mt-1 font-medium text-slate-900">
+              Unified customer &amp; optional host account
+            </dd>
+          </div>
+        </dl>
+      </Card>
+
       <section className="grid gap-6 md:grid-cols-2">
         <Card className="space-y-3">
           <h2 className="text-lg font-semibold text-slate-900">
-            The Problem VoltShare Addresses
+            For EV Users (Customers)
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
-            While electric cars and scooters are growing rapidly across Indian
-            cities and highways, public charging stations remain concentrated in
-            select malls and arterial corridors. Many apartment residents and
-            intercity commuters lack convenient neighborhood access—even as
-            thousands of private home and commercial chargers sit idle during the
-            day or night.
+            {BRAND_ENTITY.customerFunctionality} Filter public listings by city,
+            state, 6-digit Indian PIN code, connector type, charging power
+            (kW), and per-hour or per-kWh INR rate, inspect host IST schedules,
+            and submit conflict-free booking requests.
           </p>
+          <Link
+            to="/customer-guide"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+          >
+            Read Customer Guide →
+          </Link>
         </Card>
 
         <Card className="space-y-3">
           <h2 className="text-lg font-semibold text-slate-900">
-            One Unified Account for Drivers &amp; Hosts
+            For Private Charger Owners (Hosts)
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
-            VoltShare uses a single user account architecture. Any registered EV
-            driver can discover and book chargers immediately, and activate host
-            tools whenever ready through one-time host onboarding—without
-            creating separate customer and host logins.
+            {BRAND_ENTITY.hostFunctionality} Activate host onboarding on your
+            existing account, configure weekly IST windows and blocked dates,
+            choose per-hour or per-kWh INR pricing, and manually confirm or
+            reject incoming requests.
           </p>
+          <Link
+            to="/host-guide"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+          >
+            Read Charger Host Guide →
+          </Link>
         </Card>
       </section>
 
@@ -95,14 +138,16 @@ export function AboutPage() {
           <div className="flex items-center gap-2">
             <PlugZap className="h-5 w-5 text-emerald-700" aria-hidden="true" />
             <h2 className="text-base font-semibold text-slate-900">
-              Supported Indian Connectors
+              Supported Connectors
             </h2>
           </div>
           <ul className="space-y-2 text-sm text-slate-600">
-            <li>• 15A Socket (typically ~3.3 kW for 2W/3W EVs)</li>
-            <li>• Type 2 AC (home &amp; commercial AC wallboxes)</li>
-            <li>• CCS2 DC (fast DC passenger vehicle charging)</li>
-            <li>• CHAdeMO (legacy compatible DC fast ports)</li>
+            {BRAND_ENTITY.connectors.map((c) => (
+              <li key={c.code}>
+                • <strong className="text-slate-900">{c.label}</strong> (
+                {c.typicalPower})
+              </li>
+            ))}
           </ul>
         </Card>
 
@@ -110,17 +155,13 @@ export function AboutPage() {
           <div className="flex items-center gap-2">
             <Wallet className="h-5 w-5 text-emerald-700" aria-hidden="true" />
             <h2 className="text-base font-semibold text-slate-900">
-              Transparent Direct Payment Model
+              Direct Payment Model
             </h2>
           </div>
           <p className="text-sm leading-relaxed text-slate-600">
-            Hosts configure pricing in <strong>INR (₹)</strong> per hour or per
-            kWh, and booking confirmations display exact price snapshots (with
-            per-kWh sessions clearly marked as estimates).{' '}
-            <strong className="text-slate-900">
-              Payment is handled directly between the customer and charger host.
-              VoltShare India does not collect or process payments.
-            </strong>
+            {BRAND_ENTITY.paymentModel} Booking summaries show transparent INR
+            snapshots (with per-kWh bookings clearly marked as estimates) before
+            you submit a request.
           </p>
         </Card>
 
@@ -131,55 +172,33 @@ export function AboutPage() {
               aria-hidden="true"
             />
             <h2 className="text-base font-semibold text-slate-900">
-              Privacy &amp; Schedule Safeguards
+              Host Privacy Safeguards
             </h2>
           </div>
-          <ul className="space-y-2 text-sm text-slate-600">
-            <li className="flex items-start gap-2">
-              <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
-                aria-hidden="true"
-              />
-              <span>
-                Public search displays city, state, PIN code, and general area
-                only—never private home street addresses.
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
-                aria-hidden="true"
-              />
-              <span>
-                Exact street address unlocks only to the host and customer after
-                booking confirmation.
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2
-                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
-                aria-hidden="true"
-              />
-              <span>
-                Conflict-free booking windows enforced in Asia/Kolkata (IST)
-                time.
-              </span>
-            </li>
-          </ul>
+          <p className="text-sm leading-relaxed text-slate-600">
+            {BRAND_ENTITY.privacyGuarantee}
+          </p>
+          <p className="flex items-start gap-2 text-xs text-slate-600">
+            <CheckCircle2
+              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+              aria-hidden="true"
+            />
+            <span>No private phone numbers or emails exposed on public pages.</span>
+          </p>
         </Card>
       </section>
 
       <Card className="flex flex-wrap items-center justify-between gap-4 bg-slate-50">
         <div className="space-y-1">
           <h2 className="text-base font-semibold text-slate-900">
-            Explore Chargers or List Yours
+            Explore Platform Workflows &amp; Guides
           </h2>
           <p className="text-sm text-slate-600">
-            Browse active chargers across India, read EV guides, or activate host
-            tools.
+            Learn how bookings work end-to-end or browse active listings across
+            India.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2.5">
           <Link
             to="/chargers"
             className={buttonVariants({ variant: 'primary', size: 'md' })}
@@ -188,16 +207,22 @@ export function AboutPage() {
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <Link
-            to="/guides"
+            to="/how-it-works"
             className={buttonVariants({ variant: 'outline', size: 'md' })}
           >
-            Read EV Guides
+            Learn How It Works
           </Link>
           <Link
-            to="/faq"
+            to="/host/onboarding"
             className={buttonVariants({ variant: 'outline', size: 'md' })}
           >
-            View FAQs
+            List Your Charger
+          </Link>
+          <Link
+            to="/support"
+            className={buttonVariants({ variant: 'ghost', size: 'md' })}
+          >
+            Support Info
           </Link>
         </div>
       </Card>

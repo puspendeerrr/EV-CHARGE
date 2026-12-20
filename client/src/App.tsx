@@ -1,5 +1,11 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom';
 import { AdminLayout } from './components/admin/AdminLayout';
 import { MainLayout } from './components/layout/MainLayout';
 import { PageContainer } from './components/layout/PageContainer';
@@ -7,6 +13,7 @@ import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { CardListSkeleton } from './components/ui/Skeleton';
 import { AuthProvider } from './context/AuthContext';
 import { PwaProvider } from './context/PwaContext';
+import { LEGACY_GUIDE_SLUG_REDIRECTS } from './data/guidesData';
 import { HomePage } from './pages/HomePage';
 import { OfflinePage } from './pages/OfflinePage';
 import { AdminActivityPage } from './pages/admin/AdminActivityPage';
@@ -47,6 +54,11 @@ const CustomerBookingsPage = lazy(() =>
     default: m.CustomerBookingsPage,
   }))
 );
+const CustomerGuidePage = lazy(() =>
+  import('./pages/CustomerGuidePage').then((m) => ({
+    default: m.CustomerGuidePage,
+  }))
+);
 const CustomerDashboardPage = lazy(() =>
   import('./pages/CustomerDashboardPage').then((m) => ({
     default: m.CustomerDashboardPage,
@@ -83,9 +95,19 @@ const HostDashboardPage = lazy(() =>
     default: m.HostDashboardPage,
   }))
 );
+const HostGuidePage = lazy(() =>
+  import('./pages/HostGuidePage').then((m) => ({
+    default: m.HostGuidePage,
+  }))
+);
 const HostOnboardingPage = lazy(() =>
   import('./pages/HostOnboardingPage').then((m) => ({
     default: m.HostOnboardingPage,
+  }))
+);
+const HowItWorksPage = lazy(() =>
+  import('./pages/HowItWorksPage').then((m) => ({
+    default: m.HowItWorksPage,
   }))
 );
 const LocalChargingPage = lazy(() =>
@@ -111,6 +133,9 @@ const PublicChargersPage = lazy(() =>
 );
 const RegisterPage = lazy(() =>
   import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage }))
+);
+const SupportPage = lazy(() =>
+  import('./pages/SupportPage').then((m) => ({ default: m.SupportPage }))
 );
 
 function RouteLoadingFallback() {
@@ -214,8 +239,26 @@ export function App() {
                         element={<ChargerDetailsPage />}
                       />
                       <Route path="/about" element={<AboutPage />} />
+                      <Route path="/how-it-works" element={<HowItWorksPage />} />
+                      <Route
+                        path="/customer-guide"
+                        element={<CustomerGuidePage />}
+                      />
+                      <Route path="/host-guide" element={<HostGuidePage />} />
+                      <Route path="/support" element={<SupportPage />} />
                       <Route path="/faq" element={<FaqPage />} />
                       <Route path="/guides" element={<GuidesPage />} />
+                      {Object.entries(LEGACY_GUIDE_SLUG_REDIRECTS).map(
+                        ([oldSlug, newSlug]) => (
+                          <Route
+                            key={oldSlug}
+                            path={`/guides/${oldSlug}`}
+                            element={
+                              <Navigate to={`/guides/${newSlug}`} replace />
+                            }
+                          />
+                        )
+                      )}
                       <Route path="/guides/:slug" element={<GuideDetailPage />} />
                       <Route
                         path="/ev-charging/:locationSlug"
