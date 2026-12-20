@@ -18,6 +18,7 @@ import { useAuth } from '../../context/AuthContext';
 import { usePwa } from '../../context/PwaContext';
 import { OfflinePage } from '../../pages/OfflinePage';
 import { PwaPrompts } from '../pwa/PwaPrompts';
+import { SeoHead } from '../seo/SeoHead';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { ToastViewport } from '../ui/Toast';
@@ -103,6 +104,11 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 lg:flex">
+      <SeoHead
+        title="Admin Control Panel"
+        description="Private VoltShare India moderation and audit panel."
+        noIndex
+      />
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white p-4 lg:block">
         {sidebarContent}

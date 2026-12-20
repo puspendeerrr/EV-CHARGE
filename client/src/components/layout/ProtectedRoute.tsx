@@ -5,6 +5,7 @@ import { Alert } from '../ui/Alert';
 import { Card } from '../ui/Card';
 import { useAuth } from '../../context/AuthContext';
 import type { UserRole } from '../../types/auth';
+import { SeoHead } from '../seo/SeoHead';
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -50,5 +51,14 @@ export function ProtectedRoute({
     );
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      <SeoHead
+        title="Account Workspace"
+        description="Private VoltShare India customer, host, or administrator workspace."
+        noIndex
+      />
+      {children}
+    </>
+  );
 }

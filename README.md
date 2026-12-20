@@ -67,6 +67,8 @@ npm run dev
 
 > **Same-Site API Domain Migration (`VS-H02`)**: See [`docs/custom-domain-and-cookies.md`](docs/custom-domain-and-cookies.md) for Render custom domain (`api.voltshare.algorithyum.in`), DNS `CNAME`, Vercel `VITE_API_BASE_URL`, `SameSite=Lax` cookie cutover, and iPhone Safari / iOS PWA testing steps.
 
+> **SEO, AEO, GEO, Local SEO & Analytics (`docs/seo-analytics-distribution.md`)**: See [`docs/seo-analytics-distribution.md`](docs/seo-analytics-distribution.md) for `robots.txt`, `sitemap.xml`, GA4/Search Console setup, keyword mapping, 20-article roadmap, and 30/60/90-day growth plan.
+
 ### Frontend on Vercel (`client/`)
 - **Root Directory**: `client`
 - **Framework Preset**: Vite

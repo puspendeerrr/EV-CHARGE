@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { RefreshCw, WifiOff, Zap } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { SeoHead } from '../components/seo/SeoHead';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { usePwa } from '../context/PwaContext';
@@ -26,6 +27,11 @@ export function OfflinePage() {
 
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4 py-12">
+      <SeoHead
+        title="Offline"
+        description="Internet connection unavailable."
+        noIndex
+      />
       <Card className="w-full max-w-md text-center" padding="lg">
         <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-xs">
           <Zap className="h-7 w-7" aria-hidden="true" />

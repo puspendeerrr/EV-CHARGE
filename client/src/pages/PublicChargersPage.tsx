@@ -9,19 +9,23 @@ import {
   X,
 } from 'lucide-react';
 import { PageContainer } from '../components/layout/PageContainer';
+import { SeoHead } from '../components/seo/SeoHead';
 import { Alert } from '../components/ui/Alert';
-import { Button } from '../components/ui/Button';
+import { Button, buttonVariants } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Input } from '../components/ui/Input';
 import { PageHeader } from '../components/ui/PageHeader';
 import { Select } from '../components/ui/Select';
 import { CardListSkeleton } from '../components/ui/Skeleton';
+import { LOCAL_SEO_PAGES } from '../data/localSeoPages';
 import { ChargerCard } from '../features/chargers/ChargerCard';
 import { ChargerMapView } from '../features/chargers/ChargerMapView';
 import { useDebounce } from '../hooks/useDebounce';
 import { ApiClientError } from '../services/api';
 import { fetchPublicChargers } from '../services/charger.service';
+import { trackAnalyticsEvent } from '../utils/analytics';
+import { buildBreadcrumbJsonLd, buildCanonicalUrl } from '../utils/seo';
 import {
   CONNECTOR_OPTIONS,
   PRICING_OPTIONS,
@@ -206,6 +210,20 @@ export function PublicChargersPage() {
       const result = await fetchPublicChargers(params);
       setChargers(result.chargers);
       setPagination(result.pagination);
+      if (
+        params.search ||
+        params.city ||
+        params.state ||
+        params.pinCode ||
+        params.connectorType
+      ) {
+        trackAnalyticsEvent('search_chargers', {
+          city: params.city ?? '',
+          state: params.state ?? '',
+          connector_type: params.connectorType ?? 'ALL',
+          results_count: result.pagination.total,
+        });
+      }
     } catch (err) {
       setError(
         err instanceof ApiClientError
@@ -308,8 +326,35 @@ export function PublicChargersPage() {
       filters.sortOrder !== 'desc'
   );
 
+  const activeLocationLabel = filters.city.trim() || filters.state.trim();
+  const seoTitle = activeLocationLabel
+    ? `EV Chargers in ${activeLocationLabel} — Book Private EV Charging`
+    : 'Find Private EV Chargers Across India';
+  const seoDescription = activeLocationLabel
+    ? `Search available private EV chargers in ${activeLocationLabel} by connector type, kW output, INR pricing, and verified IST availability slots.`
+    : 'Browse available 15A Socket, Type 2 AC, CCS2 DC, and CHAdeMO chargers across India by city, state, PIN code, power rating, and INR price.';
+
   return (
     <PageContainer className="space-y-6">
+      <SeoHead
+        title={seoTitle}
+        description={seoDescription}
+        canonicalPath="/chargers"
+        jsonLd={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: seoTitle,
+            description: seoDescription,
+            url: buildCanonicalUrl('/chargers'),
+            inLanguage: 'en-IN',
+          },
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Find EV Chargers', path: '/chargers' },
+          ]),
+        ]}
+      />
       <div className="space-y-4">
         <PageHeader
           title="Find EV Chargers"
@@ -691,6 +736,22 @@ export function PublicChargersPage() {
             </>
           )}
         </section>
+      </div>
+
+      {/* Regional Discovery Links */}
+      <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-5">
+        <span className="text-xs font-medium text-slate-500">
+          Browse by region:
+        </span>
+        {LOCAL_SEO_PAGES.map((region) => (
+          <Link
+            key={region.slug}
+            to={`/ev-charging/${region.slug}`}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            {region.locationName}
+          </Link>
+        ))}
       </div>
     </PageContainer>
   );

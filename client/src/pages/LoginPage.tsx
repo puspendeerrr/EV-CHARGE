@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../components/layout/PageContainer';
+import { SeoHead } from '../components/seo/SeoHead';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -69,6 +70,12 @@ export function LoginPage() {
 
   return (
     <PageContainer className="flex justify-center py-10 sm:py-14">
+      <SeoHead
+        title="Sign In"
+        description="Sign in to your VoltShare India account."
+        canonicalPath="/login"
+        noIndex
+      />
       <Card padding="lg" className="w-full max-w-md space-y-6">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">

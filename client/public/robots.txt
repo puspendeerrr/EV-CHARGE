@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /host
+Disallow: /dashboard
+Disallow: /bookings
+Disallow: /reviews
+Disallow: /notifications
+Disallow: /account
+Disallow: /login
+Disallow: /register
+Disallow: /offline
+Disallow: /api/
+
+Sitemap: https://voltshare.algorithyum.in/sitemap.xml

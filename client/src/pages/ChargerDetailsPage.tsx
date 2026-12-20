@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { PageContainer } from '../components/layout/PageContainer';
+import { SeoHead } from '../components/seo/SeoHead';
 import { Alert } from '../components/ui/Alert';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
@@ -23,6 +24,8 @@ import { ApiClientError } from '../services/api';
 import { fetchChargerAvailability } from '../services/availability.service';
 import { fetchPublicChargerById } from '../services/charger.service';
 import { fetchPublicChargerReviews } from '../services/review.service';
+import { trackAnalyticsEvent } from '../utils/analytics';
+import { buildBreadcrumbJsonLd } from '../utils/seo';
 import {
   DAY_LABELS,
   type ChargerAvailabilityData,
@@ -80,6 +83,12 @@ export function ChargerDetailsPage() {
           setCharger(chargerData);
           setAvailability(availabilityData);
           setReviewsData(fetchedReviews);
+          trackAnalyticsEvent('view_charger', {
+            connector_type: chargerData.connectorType,
+            power_kw: chargerData.chargerPowerKw,
+            city: chargerData.city,
+            state: chargerData.state,
+          });
         }
       })
       .catch((err) => {
@@ -152,8 +161,26 @@ export function ChargerDetailsPage() {
     setShowBookingForm((prev) => !prev);
   }
 
+  const publicAreaText = charger
+    ? `${charger.locality ? `${charger.locality}, ` : ''}${charger.city}, ${charger.state}`
+    : '';
+
   return (
     <PageContainer className="space-y-6">
+      {charger ? (
+        <SeoHead
+          title={`${charger.title} — EV Charger in ${publicAreaText}`}
+          description={`Book ${charger.title} (${formatConnectorLabel(charger.connectorType)}, ${charger.chargerPowerKw} kW) in ${publicAreaText} — ${charger.pinCode} at ${formatChargerPrice(charger.price, charger.pricingType)} on VoltShare India.`}
+          canonicalPath={`/chargers/${charger.id}`}
+          jsonLd={[
+            buildBreadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Chargers', path: '/chargers' },
+              { name: charger.title, path: `/chargers/${charger.id}` },
+            ]),
+          ]}
+        />
+      ) : null}
       <div>
         <Link
           to="/chargers"

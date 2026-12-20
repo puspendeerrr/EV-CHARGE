@@ -2,12 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../components/layout/PageContainer';
+import { SeoHead } from '../components/seo/SeoHead';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
 import { useAuth } from '../context/AuthContext';
 import { ApiClientError } from '../services/api';
+import { trackAnalyticsEvent } from '../utils/analytics';
 import {
   validateRegisterForm,
   type RegisterFormValues,
@@ -46,6 +48,7 @@ export function RegisterPage() {
     }
 
     setIsSubmitting(true);
+    trackAnalyticsEvent('begin_registration');
     try {
       const trimmedPhone = values.phone.trim();
       await register({
@@ -54,6 +57,7 @@ export function RegisterPage() {
         ...(trimmedPhone ? { phone: trimmedPhone } : {}),
         password: values.password,
       });
+      trackAnalyticsEvent('complete_registration');
       navigate('/dashboard', { replace: true });
     } catch (error) {
       if (error instanceof ApiClientError) {
@@ -77,6 +81,12 @@ export function RegisterPage() {
 
   return (
     <PageContainer className="flex justify-center py-10 sm:py-12">
+      <SeoHead
+        title="Create Account"
+        description="Register a free VoltShare India account to book chargers or become a host."
+        canonicalPath="/register"
+        noIndex
+      />
       <Card padding="lg" className="w-full max-w-md space-y-6">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">

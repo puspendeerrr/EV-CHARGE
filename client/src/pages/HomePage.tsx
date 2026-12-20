@@ -12,17 +12,20 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PageContainer } from '../components/layout/PageContainer';
+import { SeoHead } from '../components/seo/SeoHead';
 import { Badge } from '../components/ui/Badge';
 import { Button, buttonVariants } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { CardListSkeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../context/AuthContext';
+import { LOCAL_SEO_PAGES } from '../data/localSeoPages';
 import { ChargerCard } from '../features/chargers/ChargerCard';
 import { fetchHealthStatus } from '../services/api';
 import { fetchPublicChargers } from '../services/charger.service';
 import type { HealthResponse } from '../types/api';
 import type { Charger } from '../types/charger';
+import { buildOrganizationJsonLd, buildWebsiteJsonLd } from '../utils/seo';
 
 export function HomePage() {
   const { isAuthenticated, user } = useAuth();
@@ -88,6 +91,12 @@ export function HomePage() {
 
   return (
     <PageContainer className="space-y-12 py-8 sm:py-10">
+      <SeoHead
+        title="VoltShare India — Find & Share Private EV Chargers in India"
+        description="Discover and book private 15A, Type 2 AC, CCS2 DC, and CHAdeMO EV chargers across India or list your unused charger. Direct customer-host INR settlement."
+        canonicalPath="/"
+        jsonLd={[buildOrganizationJsonLd(), buildWebsiteJsonLd()]}
+      />
       {/* Hero Section */}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10 lg:p-12">
         <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
@@ -444,6 +453,82 @@ export function HomePage() {
                 ? 'Manage Host Chargers'
                 : 'Become a Host'}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </Card>
+      </section>
+
+      {/* Quick Answers, Regional Discovery & Guides */}
+      <section className="grid gap-6 lg:grid-cols-2">
+        <Card className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-slate-900">
+              EV Charging Across Indian Cities
+            </h2>
+            <Link
+              to="/chargers"
+              className="text-xs font-medium text-emerald-700 hover:underline"
+            >
+              All India →
+            </Link>
+          </div>
+          <p className="text-sm text-slate-600">
+            Explore dedicated regional pages for commuter corridors, residential
+            societies, and highway hubs.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {LOCAL_SEO_PAGES.map((region) => (
+              <Link
+                key={region.slug}
+                to={`/ev-charging/${region.slug}`}
+                className={buttonVariants({ variant: 'outline', size: 'sm' })}
+              >
+                EV Charging in {region.locationName}
+              </Link>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-slate-900">
+              EV Charging Answers &amp; Guides
+            </h2>
+            <Link
+              to="/faq"
+              className="text-xs font-medium text-emerald-700 hover:underline"
+            >
+              View all FAQs →
+            </Link>
+          </div>
+          <div className="space-y-2.5 text-sm text-slate-600">
+            <p>
+              <strong className="text-slate-900">
+                How does payment work?
+              </strong>{' '}
+              Payment is handled directly between the customer and charger host.
+              VoltShare India does not collect or process payments.
+            </p>
+            <p>
+              <strong className="text-slate-900">
+                Is host address privacy protected?
+              </strong>{' '}
+              Public pages show only city, state, PIN code, and general area;
+              exact street addresses unlock only after booking confirmation.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Link
+              to="/guides"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              Read EV Guides
+            </Link>
+            <Link
+              to="/about"
+              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            >
+              About VoltShare
             </Link>
           </div>
         </Card>

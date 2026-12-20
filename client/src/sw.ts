@@ -54,11 +54,16 @@ registerRoute(
   })
 );
 
-// SPA navigation fallback (excludes /api/* and /offline.html)
+// SPA navigation fallback (excludes /api/*, /offline.html, /robots.txt, and /sitemap.xml)
 const spaHandler = createHandlerBoundToURL('/index.html');
 registerRoute(
   new NavigationRoute(spaHandler, {
-    denylist: [/^\/api\//, /^\/offline\.html$/],
+    denylist: [
+      /^\/api\//,
+      /^\/offline\.html$/,
+      /^\/robots\.txt$/,
+      /^\/sitemap\.xml$/,
+    ],
   })
 );
 

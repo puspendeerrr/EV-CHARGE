@@ -15,6 +15,7 @@ import type { EffectiveDateSchedule } from '../../types/availability';
 import type { Booking } from '../../types/booking';
 import { formatChargerPrice, type Charger } from '../../types/charger';
 import type { ValidationErrors } from '../../utils/authValidation';
+import { trackAnalyticsEvent } from '../../utils/analytics';
 import {
   calculateBookingEstimate,
   formatDuration,
@@ -144,6 +145,11 @@ export function BookingForm({ charger, onCancel }: BookingFormProps) {
         ...(values.customerNote.trim()
           ? { customerNote: values.customerNote.trim() }
           : {}),
+      });
+      trackAnalyticsEvent('submit_booking_request', {
+        pricing_type: charger.pricingType,
+        connector_type: charger.connectorType,
+        city: charger.city,
       });
       setCreatedBooking(booking);
       showToast(`Booking ${booking.bookingNumber} submitted.`);

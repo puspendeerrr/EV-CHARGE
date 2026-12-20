@@ -10,6 +10,7 @@ import { showToast } from '../components/ui/Toast';
 import { useAuth } from '../context/AuthContext';
 import { ApiClientError } from '../services/api';
 import { submitHostOnboarding } from '../services/dashboard.service';
+import { trackAnalyticsEvent } from '../utils/analytics';
 import type { ValidationErrors } from '../utils/authValidation';
 import {
   validateHostOnboardingForm,
@@ -50,6 +51,10 @@ export function HostOnboardingPage() {
     }
 
     setIsSubmitting(true);
+    trackAnalyticsEvent('begin_host_onboarding', {
+      city: values.city.trim(),
+      state: values.state.trim(),
+    });
     try {
       const result = await submitHostOnboarding(authorizedRequest, {
         fullName: values.fullName.trim(),
@@ -61,6 +66,10 @@ export function HostOnboardingPage() {
         acceptedTerms: true,
       });
 
+      trackAnalyticsEvent('complete_host_onboarding', {
+        city: values.city.trim(),
+        state: values.state.trim(),
+      });
       updateUser(result.user);
       showToast('Host onboarding complete.');
       navigate('/host/dashboard', { replace: true });

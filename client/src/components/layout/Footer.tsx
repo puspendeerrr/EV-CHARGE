@@ -12,7 +12,7 @@ export function Footer() {
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       <div className={`${LAYOUT_CONTAINER_CLASS} py-10`}>
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
             <Link
               to="/"
@@ -35,12 +35,60 @@ export function Footer() {
 
           <div className="space-y-2.5">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-900">
-              Drivers
+              Drivers &amp; Regions
             </h3>
             <ul className="space-y-2 text-xs text-slate-600">
               <li>
                 <Link to="/chargers" className="hover:text-emerald-700">
                   Find EV Chargers
+                </Link>
+              </li>
+              <li>
+                <Link to="/ev-charging/haryana" className="hover:text-emerald-700">
+                  EV Charging in Haryana
+                </Link>
+              </li>
+              <li>
+                <Link to="/ev-charging/gurgaon" className="hover:text-emerald-700">
+                  EV Charging in Gurgaon
+                </Link>
+              </li>
+              <li>
+                <Link to="/ev-charging/delhi" className="hover:text-emerald-700">
+                  EV Charging in Delhi NCR
+                </Link>
+              </li>
+              <li>
+                <Link to="/ev-charging/panipat" className="hover:text-emerald-700">
+                  EV Charging in Panipat
+                </Link>
+              </li>
+              <li>
+                <Link to="/ev-charging/chandigarh" className="hover:text-emerald-700">
+                  EV Charging in Chandigarh
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-2.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-900">
+              Resources &amp; Guides
+            </h3>
+            <ul className="space-y-2 text-xs text-slate-600">
+              <li>
+                <Link to="/guides" className="hover:text-emerald-700">
+                  EV Charging Guides
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" className="hover:text-emerald-700">
+                  Frequently Asked Questions
+                </Link>
+              </li>
+              <li>
+                <Link to="/about" className="hover:text-emerald-700">
+                  About VoltShare India
                 </Link>
               </li>
               <li>
@@ -53,17 +101,12 @@ export function Footer() {
                   My Reviews
                 </Link>
               </li>
-              <li>
-                <Link to="/notifications" className="hover:text-emerald-700">
-                  Notifications
-                </Link>
-              </li>
             </ul>
           </div>
 
           <div className="space-y-2.5">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-900">
-              Hosts & Account
+              Hosts &amp; Account
             </h3>
             <ul className="space-y-2 text-xs text-slate-600">
               <li>
@@ -85,6 +128,11 @@ export function Footer() {
                   <li>
                     <Link to="/dashboard" className="hover:text-emerald-700">
                       Customer Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/notifications" className="hover:text-emerald-700">
+                      Notifications
                     </Link>
                   </li>
                   <li>

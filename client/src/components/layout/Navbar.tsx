@@ -59,6 +59,12 @@ export function Navbar() {
           <NavLink to="/chargers" className={navLinkClass}>
             Chargers
           </NavLink>
+          <NavLink to="/guides" className={navLinkClass}>
+            Guides
+          </NavLink>
+          <NavLink to="/faq" className={navLinkClass}>
+            FAQ
+          </NavLink>
 
           {isLoading ? null : isAuthenticated && user ? (
             <>
@@ -152,6 +158,15 @@ export function Navbar() {
             </NavLink>
             <NavLink to="/chargers" className={navLinkClass}>
               Chargers
+            </NavLink>
+            <NavLink to="/guides" className={navLinkClass}>
+              Guides
+            </NavLink>
+            <NavLink to="/faq" className={navLinkClass}>
+              FAQ
+            </NavLink>
+            <NavLink to="/about" className={navLinkClass}>
+              About
             </NavLink>
             <PwaInstallButton
               fullWidth
